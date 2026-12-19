@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GT Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<div id="gate" class="gate" hidden>
+  <div class="glass gate-box">
+    <div class="logo-mark big">GT</div>
+    <h1>GT Analyst</h1>
+    <p class="muted">შესასვლელად შეიყვანეთ PIN</p>
+    <form id="gate-form" autocomplete="off">
+      <input id="gate-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" aria-label="PIN">
+      <button class="btn primary" type="submit">შესვლა</button>
+    </form>
+    <p id="gate-err" class="err" hidden>PIN არასწორია</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <a href="#/" class="brand"><span class="logo-mark">GT</span><span>GT Analyst</span></a>
+    <nav id="nav">
+      <a href="#/tenders" data-sec="tenders">ტენდერები</a>
+      <a href="#/vehicles" data-sec="vehicles">ავტომობილების ბაზარი</a>
+      <a href="#/companies" data-sec="companies">კომპანიები</a>
+      <a href="#/imports" data-sec="imports">იმპორტი</a>
+      <a href="#/news" data-sec="news">სიახლეები</a>
+      <a href="#/sources" data-sec="sources">წყაროები</a>
+    </nav>
+    <form id="topsearch" class="topsearch"><input placeholder="ძიება: ტენდერი, კომპანია, ბრენდი…" aria-label="ძიება"></form>
+  </header>
+  <div id="databar" class="databar"></div>
+  <main id="view"></main>
+  <footer class="foot">GT Analyst · სატესტო ვერსია · ყოველ რიცხვს აქვს წყარო და ნიშანი: <span class="mk confirmed">დადასტურებული</span> <span class="mk proposed">შემოთავაზებული</span> <span class="mk weak">სუსტი</span> <span class="mk sample">ნიმუში</span></footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
