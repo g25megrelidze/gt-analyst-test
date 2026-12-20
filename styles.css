@@ -200,3 +200,17 @@ h1.pg.tt{font-size:22px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:
 .card-head>div:first-child{flex:1;min-width:260px}
 .grid2>*,.grid3>*,.split>*{min-width:0}
 .num.up{color:var(--ok)}.num.down{color:var(--warn)}
+.btn.tiny{padding:2px 8px;font-size:11px;border-radius:6px;margin-left:4px;vertical-align:middle}
+.pill.warn{background:rgba(255,190,90,.14);color:var(--warn)}
+.sheet td.tot a{color:var(--ink2)}
+.sheet td.tot a:hover{color:var(--glow)}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  .bg,.top,#databar,.foot,.filters,.btn,.pager,#nav{display:none!important}
+  .glass{background:#fff!important;border:1px solid #ccc!important;box-shadow:none!important;backdrop-filter:none!important;color:#111!important}
+  a{color:#02534C!important}
+  .dim,.muted,.lead,.kpi .l,.kpi .s{color:#444!important}
+  .sheet td.c{color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .panel,.kpi,tr{break-inside:avoid}
+  main{max-width:none;padding:0}
+}

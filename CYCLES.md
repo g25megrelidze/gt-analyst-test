@@ -29,3 +29,26 @@ Changed:
 - News: search, source filter, 40 at a time.
 - Search: covers brands in offers, news; links to full library result.
 - Phone: one-line scrolling menu, 2-column KPIs, sticky first column in the sheet.
+
+## Cycle 2 (Dec 20)
+Checked: 19 routes on desktop and phone plus new pages, empty and wrong addresses, jsdom test.
+Role walkthroughs:
+- CEO: wanted a printable summary and the competitors in each market. Pages had no print layout.
+- Top management: category pages were thin (one number, one placeholder); the sheet had no way into a category's own page.
+- Tender specialist: no countdown on a tender, no quick way to copy its number, search needed the mouse.
+- Brand manager: no page per brand; brand names led only to a filtered table.
+Found:
+- Buyer page for the central purchasing body showed "0 ₾" and an empty winners panel (its tenders have no winner yet).
+- Ford models split into "FORD / TRANSIT", "FORD-TRANSIT", "FORD TRANSIT", "TRANSIT".
+- "private person" in English among bidders.
+- Unknown addresses quietly opened the home page; browser tab always said "GT Analyst".
+Changed:
+- New Brands section in the menu: list of all brands (offers, wins, win share, money, GT offers, categories, search, GT-only filter) and a page per brand (who offers it, models, years, categories, tenders with result).
+- Brand names in tender offers, company pages, prices and search now open the brand page.
+- Category page rebuilt: 4 KPIs, money by year with GT share per year, winners, buyers, brands, GT-less tenders by type, open tenders.
+- Sheet total cell opens the category page.
+- Buyer page rebuilt: KPIs incl. GT record, what it buys, winners or (if none yet) bidders, statuses, latest tenders.
+- Tender page: days-left badge, copy-number button.
+- "/" key jumps to search. Page title in the browser tab follows the page.
+- Print layout (white, no menus) and a Print / PDF button on Reports.
+- Model names normalised; "private person" shown as ფიზიკური პირი; "not found" page for wrong addresses.
