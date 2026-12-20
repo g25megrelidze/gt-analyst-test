@@ -157,3 +157,35 @@ Changed:
 - Open tenders: "similar ones usually won by …" and GT bid badge.
 - Phone: companies table drops code and categories columns.
 Left for circle 3: overall visual polish and hierarchy, remaining "soon" boxes, accessibility audit, export of charts, data health page, final full regression.
+
+## Deep circle 3
+Checked:
+- Accessibility audit of 27 pages (WCAG 2.1 A/AA).
+- Similar-tender quality on tenders with no type: 15 samples by hand, plus 7 free-text searches.
+- Pipeline page logic.
+- Tender page contract block.
+- Search with Georgian words.
+- 22 new numbers against the export, all matching.
+- Regression of the circle-1 and circle-2 numbers: 64 page values unchanged, apart from one intended tile change.
+- All click tests on desktop and phone.
+Found:
+- 52 accessibility problems: links that were colour only, low-contrast sheet cells, unnamed drop-downs, a table a keyboard could not reach.
+- 628 tenders (37%) have no product type, and their "similar tenders" were near random (backhoe loaders matched sewer trucks and insurance).
+- The pipeline "budget left" panel was built on research money that is mostly 0. Two of its numbers were typed in and stale. The contracts table could not be searched or sorted.
+- The tender page contract was one plain line.
+- Georgian product words found nothing in search, because titles are English summaries.
+Changed:
+- Accessibility: underlined text links, darker sheet cells (4.5:1 or better), names on every drop-down, keyboard-reachable scroll tables. axe-core now reports 0 problems on all pages checked.
+- Similar tenders:
+  - For tenders with no type, matching uses the goods named at the start of the title. Rare words weigh more, and the type is learned from the best matches.
+  - Words only one tender has are ignored, and buyer words like "buys" or "municipality" are dropped.
+  - The 18 backhoe loaders tender now shows backhoe tenders with winners and prices. Free-text searches like "ექსკავატორი" and "ტრაქტორი 80 ცხ.ძ" also improved.
+- Pipeline page rebuilt:
+  - Live counts at every step.
+  - New "research → tender" table by category and year (2025 60%, 2026 48%).
+  - Searchable contracts table: by supplier, buyer or number, filter by year, sort newest, by value or "delivery soon". GT rows are marked and the total is shown.
+- Tender page: a contract card with supplier (GT marked), value as % of estimate, signing date, and delivery days left or "passed".
+- Search and library: a Georgian word also looks for its English equivalents and says so ("ეძებს ასევე: excavator"). A link opens similar-tender search for the same words.
+Left (needs data, not design):
+- Complaints board, specification summaries and plan budgets are still marked "soon".
+- The research-to-tender match is by buyer name, so it is a lower bound.

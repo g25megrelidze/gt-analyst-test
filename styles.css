@@ -283,3 +283,13 @@ td.num.lead b{color:var(--glow)}
 .vsheet td.vc{min-width:70px;font-weight:500;color:var(--ink);cursor:default}.vsheet td.rowh{cursor:pointer}
 .repair{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
 @media (max-width:700px){#cl table.data th:nth-child(2),#cl table.data td:nth-child(2),#cl table.data th:last-child,#cl table.data td:last-child{display:none}}
+.sentence a,.foot a,.lead a,p a,.dim a,.muted a,.banner a{text-decoration:underline;text-underline-offset:2px}
+.crumbs a{text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(169,195,190,.4)}
+.filters.inline{display:flex;gap:8px;padding:0;margin:0;flex-wrap:wrap}
+.filters.inline input{width:240px}.filters.inline select{width:auto}
+@media (max-width:640px){.filters.inline{width:100%}.filters.inline input{width:100%}.filters.inline select{flex:1}}
+.data td.tcell{max-width:340px}
+.data th.num{text-align:right}
+@media (max-width:700px){.ktable table.data th:nth-child(3),.ktable table.data td:nth-child(3){display:none}.data td.tcell{max-width:150px}}
+.kcard{padding:10px 0;border-top:1px solid var(--line)}.kcard:first-of-type{border-top:0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:8px 0 0}dl.kv dt{color:var(--ink3);font-size:13px}dl.kv dd{margin:0}
