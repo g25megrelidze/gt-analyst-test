@@ -293,3 +293,25 @@ td.num.lead b{color:var(--glow)}
 @media (max-width:700px){.ktable table.data th:nth-child(3),.ktable table.data td:nth-child(3){display:none}.data td.tcell{max-width:150px}}
 .kcard{padding:10px 0;border-top:1px solid var(--line)}.kcard:first-of-type{border-top:0}
 dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:8px 0 0}dl.kv dt{color:var(--ink3);font-size:13px}dl.kv dd{margin:0}
+/* home gateway */
+.hero.home{padding:28px 0 8px}.hero.home h1{font-size:44px}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.door{padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.door .dh{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink)}
+.door .dt{font-size:19px;font-weight:600}.door .dh:hover .dt{text-decoration:underline}
+.door .dn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.door .dn .v{font-size:20px;font-weight:600;line-height:1.2}.door .dn .v.gt{color:var(--glow)}.door .dn .l{font-size:12px;color:var(--ink3);margin-top:2px}
+.door .dline{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5;flex:1}
+.door .dline a{color:var(--ink2)}
+.door .dlinks{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.door .dlinks a{color:var(--glow)}
+.linkp{display:block;text-decoration:none;color:inherit}.linkp:hover h3{text-decoration:underline}
+.chips.tight{gap:6px;margin-top:4px;align-items:center}.chips.tight .chip{padding:2px 8px;font-size:12px}
+article.md h2{font-size:20px;margin:22px 0 8px}article.md h3{font-size:16px;margin:16px 0 6px}article.md p,article.md li{line-height:1.65;font-size:14.5px}article.md blockquote{border-left:3px solid var(--line);margin:8px 0;padding:4px 12px;color:var(--ink2)}
+.split.report{grid-template-columns:240px 1fr}.toc{position:sticky;top:80px;align-self:start}.toc .small{margin:6px 0}
+details>summary{cursor:pointer;color:var(--ink2);margin:6px 0}
+@media (max-width:1000px){.doors{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.doors{grid-template-columns:1fr}.hero.home h1{font-size:34px}.split.report{grid-template-columns:1fr}.toc{position:static}}
+.grid2.two{grid-template-columns:1fr 1fr}@media (max-width:900px){.grid2.two{grid-template-columns:1fr}}
+@media (min-width:700px){#nb{min-width:260px}}
+@media (max-width:640px){.door .dn .v{font-size:16px}.door .dn{gap:8px}}
