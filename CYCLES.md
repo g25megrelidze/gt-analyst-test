@@ -73,3 +73,21 @@ Changed:
 - New "★ My list": star any tender (library, tender page), list page with days left and CSV export, count in the menu. Saved in the browser.
 - Loading spinner instead of plain text; focus outlines; sheet cells open with Enter; lighter hint text.
 - Top search clears after jumping to a tender.
+
+## Cycle 4 (Dec 20)
+Checked: 24 routes on desktop and phone, header at 1024/1280/1366/1440 wide, both click-through test scripts, jsdom test.
+Role walkthroughs:
+- CEO: the GT company page (one legal entity, 116 bids) and the home page (whole GT group, 209 bids) gave different numbers with no explanation.
+- Top management: the sheet only showed how much was read; nothing showed where GT competes across categories and years.
+- Tender specialist: market-research notices (837 in the export) were only a count on the pipeline page, though they come before tenders.
+- Brand manager: vehicle-market brands did not lead to the brand's tender history.
+Found:
+- Header broke into two lines at 1366 and 1280 after the new menu items; logo text wrapped.
+- Second legend still showed in GT colour mode.
+Changed:
+- Sheet colour switch: "reading" or "GT participation" (GT won / bid but lost / did not bid, bar = GT share); tooltips show GT bids and wins.
+- Early-signal panel on New & upcoming: buyers that published market research in a GT category this year with no matching tender yet (453 leads), by category and by buyer.
+- Buyer page: that buyer's market research by year and category.
+- GT company page explains entity vs whole group with both numbers.
+- Vehicle-market brand bars link to the brand page when the brand appears in tenders.
+- Header fits on one line from 1200 px; search box grows on focus; "/" hint in the box.

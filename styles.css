@@ -235,3 +235,11 @@ a:focus-visible,button:focus-visible,.sheet td.c:focus-visible,summary:focus-vis
 .fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .fchip{background:rgba(47,224,200,.1);border:1px solid rgba(47,224,200,.35);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
 .fchip:hover{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.4)}
+@media (min-width:901px) and (max-width:1500px){
+  #nav a{padding:6px 9px;font-size:13.5px}
+  .top{gap:12px}
+  .topsearch input{width:170px;transition:width .2s}
+  .topsearch input:focus{width:260px}
+}
+@media (min-width:1200px){.top{flex-wrap:nowrap}#nav{flex-wrap:nowrap}#nav a{white-space:nowrap}}
+.brand{white-space:nowrap;flex-shrink:0}
