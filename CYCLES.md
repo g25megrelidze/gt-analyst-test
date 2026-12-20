@@ -390,3 +390,15 @@ Cut, and why: nothing was cut. The tender hub's category heading now says each c
   - Currency switch: the National Bank rates are not on the site yet.
   - A new visual style: the Philosopher's design grill is still open for Gio.
   - The live stage screen (decision 100): it needs live data that the static export doesn't carry.
+
+## Georgian first (20 Dec 2026)
+
+Gio's correction: a lot of important text was in English. Goal: Georgian by default, English one tap away.
+
+- Tender titles: all 1,679 translated into Georgian (`title_ka`). The site shows Georgian; the tender page shows the English original under the title; hovering a title in lists shows the other language. Similarity and search use both languages.
+- Disqualification reasons: all 187 English reasons translated (`dq_ka`); the original shows on hover.
+- Detective: all 1,027 profile summaries and every company, group and brand profile text (6,200+ sections) in Georgian (`summary_ka`, `text_ka`). Repeating lines were translated by fixed rules, the rest by hand-checked batches.
+- Header switch ქართ / EN (stored as `gta-lang`). EN shows the original English titles, reasons and profile texts; the interface itself stays Georgian.
+- Leftover English labels fixed: company tree table (status, country, headers), data file names on Sources, offer brand/model notes, "private person", similar-tender reasons ("რატომ ჰგავს"), placeholders.
+- Privacy: staff names removed from profile texts; private persons' and sole traders' names removed from offer brand fields.
+- Left in English on purpose: company, brand and model names as the companies write them; web addresses; codes; news headlines in their source language.

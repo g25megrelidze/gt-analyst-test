@@ -361,3 +361,12 @@ button.chip{font:inherit;cursor:pointer;background:rgba(255,255,255,.03);color:v
 .present .kpi .v{font-size:34px}.present .finding{font-size:16px}.present .bsrc{font-size:12px}
 @media print{.viz>.tt,.bsrc a,.actions,.btn,.weekstrip,#mybox,.eq{display:none!important}.finding{color:#111!important}.bsrc{color:#444!important}article.md{font-size:12px}.panel{break-inside:avoid}}
 @media (max-width:640px){#rtoc div{margin:9px 0}#rtoc a{display:inline-block;padding:2px 0}}
+
+/* language switch (Georgian first) */
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.langsw button{background:transparent;border:0;color:var(--ink2);font:inherit;font-size:13px;padding:6px 10px;min-height:32px;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:rgba(2,83,76,.7);color:#fff}
+.langsw button:focus-visible{outline:2px solid var(--gt3);outline-offset:-2px}
+.tt-en{font-size:13px;color:var(--ink3);margin:-2px 0 6px}
+@media (max-width:900px){.langsw{position:absolute;top:12px;right:12px}}
+@media print{.langsw{display:none}}
