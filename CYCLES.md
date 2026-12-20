@@ -91,3 +91,16 @@ Changed:
 - GT company page explains entity vs whole group with both numbers.
 - Vehicle-market brand bars link to the brand page when the brand appears in tenders.
 - Header fits on one line from 1200 px; search box grows on focus; "/" hint in the box.
+
+## Cycle 5 (Dec 20)
+Checked: 24 routes on desktop and phone (incl. a wrong address), both click-through scripts (20 + 12 checks, all pass), jsdom test, first-load and re-render timing (about 0.7 s first load locally, under 70 ms per page after).
+Role walkthroughs:
+- CEO: wanted one line on the home page that says what needs attention this week.
+- Top management: glossary was 7 short lines and not linked anywhere; codes like CON, NAT, CPV, HS were unexplained.
+- Tender specialist: on a phone the tender facts were one long column; disqualification reasons appear in English with no note why.
+- Brand manager: brands table on a phone cut off by the categories column.
+Changed:
+- Home "this week" strip: deadlines in 7 days, new tenders, early-signal leads, my list, each a link.
+- Glossary rebuilt: 18 terms (procedure codes, consolidated tenders, market research, CPV, HS, types, colour modes, win share, price basis), searchable, linked from the footer with Sources.
+- Phone: tender facts in two columns; brands table drops the categories column.
+- Results page notes that reasons are quoted from the protocol as stored.
