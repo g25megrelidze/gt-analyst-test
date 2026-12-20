@@ -134,3 +134,26 @@ Changed:
 - Smaller hero; numbers visible in the first screen.
 After: all 27 numbers match the export (wins now 62 / 29 / 39 / 62; FORD 98 offers / 40 wins by status). Click tests 32/32 pass.
 Left for circle 2: vehicle market hub sheet from the police data, re-announced tender links, chart readability, remaining "soon" boxes, phone check of the new panels.
+
+## Deep circle 2
+Checked: 20 more numbers on pages not covered in circle 1 (vehicles, deadlines, prices, research, contracts): all match the export, but 2 are distorted by a data outlier; every chart on desktop and phone; 4 new role tasks; regression of the 27 circle-1 numbers (unchanged); all click tests.
+Found:
+- A road-construction works tender (Tbilisi bypass, DEP250000054, 490 მლნ estimate, offers up to 952 მლნ) and a bridge rehabilitation sit in "tractors" (portal coding, kept in on Gio's decision). They topped value sorting and the price maximums.
+- Charts were scaled pictures: on a phone the values shrank to about 6 px; no unit line; GT never visible inside a chart.
+- No buyers list (CEO question "which buyers matter next year" unanswerable).
+- Sheet showed counts only; money by category and year needed a visit to each category.
+- Vehicle market had no type × year view, though the data is there.
+- Re-announced tenders were a "soon" box, though the data can do it.
+- Brand pages: no market registrations beside tender wins; models listed variant by variant (IVECO: ten EUROCARGO lines of 1 offer).
+- Open tenders gave no hint of who usually wins that kind.
+Changed:
+- Works tenders marked (banner on the tender, pill in the library), kept out of price benchmarks and similar-tender results, with a note.
+- New chart component: real text at every size, unit line, partial years drawn dashed, a second value inside the bar (GT share on category pages, wins on brand pages).
+- New Buyers page: 356 buyers with tenders, contracts, GT won/bid, GT share, open tenders now and 2026 market research; sort by money, count, research, or "where GT is least present".
+- Sheet: count / money switch, growth column follows it, note that last-year money is still being signed.
+- Vehicle market sheet: families × years 2017–2026 (first registrations or fleet), open a family to see its types, change against the same quarters of last year.
+- Re-announced tracker: 54 cancelled tenders linked to their later re-run (same buyer, category, close title), on New & upcoming and on both tender pages.
+- Brand page: first registrations by year from police data next to tender results; model families.
+- Open tenders: "similar ones usually won by …" and GT bid badge.
+- Phone: companies table drops code and categories columns.
+Left for circle 3: overall visual polish and hierarchy, remaining "soon" boxes, accessibility audit, export of charts, data health page, final full regression.
