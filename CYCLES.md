@@ -289,3 +289,44 @@ What went in first: Gio's screenshots asked for the 19 Nov Detective reports in 
 Other checks: interact 28/28 at 1366 and 390, interact2 and jsdom pass, axe shows 0 issues on 8 pages, and the numbers scrape matches the last deploy except where formats changed on purpose.
 
 Cut, and why: no blocks were cut this cycle. The bare percentages were cut: a percent without its counts can't be checked.
+
+## Agent cycle B: the Economist's five answers (Dec 20)
+
+**Philosophy.** The Economist's method is what each category page now follows. It asks five questions: how big is the market, who sells, who buys, which tenders went ahead without a GT bid, and what is coming. Before, the category page was a set of charts. Now it is those five answers in order, each opening with a finding.
+
+**Logic.**
+- **Who sells:** groups count as one seller, so GT ჯგუფი and თეგეტა ჯგუფი appear as single rows. Each seller has these figures:
+  - tenders in its own types;
+  - tenders it entered;
+  - won of entered, as "92 / 186 (49%)";
+  - money won and its share;
+  - share without its biggest contract;
+  - median offer against the maximum price;
+  - discount (1 − sum of offers ÷ sum of maximum prices);
+  - wins at 99% or more of the maximum.
+- Figures built from fewer than 5 offers show "—". Offers whose maximum price is per unit (ratio over 105% or under 20%) are left out of the price figures. The auction cut isn't in the export, so it isn't shown.
+- **GT's record:** lost tenders and to whom, the median price gap to the winner, how many losses were within 3%, and disqualifications with the reason from the protocol. Vehicles 2024–26: GT lost 60 tenders where it bid. Its offer was a median 4.5% above the winner, and 25 / 60 (42%) were within 3%.
+- **Who buys:** contract money, average bidders, discount per buyer, and GT won / bid. A tag marks buyers that bought in 2025–26 where GT hasn't won yet (138 for vehicles), with the full list folded underneath.
+- **Without a GT bid:** narrowed to types GT has bid in before. Single bidder is compared with competition. Vehicles: 311 / 577 had one bidder. The price fell 12.3% below the maximum with one bidder and 21.4% with competition (checked in Python: 276 and 246 tenders).
+- **What is coming:** open tenders, market research with no tender after it (2025–26), and tenders from the last 30 days. Each purchase is counted once, at its furthest step.
+- **Market size:** state contracts sit beside first registrations of the same vehicle families and imports of the matching business line, without adding them.
+- **Period switch** (all years / 2024 / 2025 / 2026) rewrites every finding and is kept in the address. Section chips jump to each answer.
+
+**Functionality.**
+- **Head to head:** with two companies picked, the page shows every shared tender with both lowest offers, the gap and the winner. GT vs Tegeta: Tegeta was cheaper in 32 / 55 meetings where both prices are known. GT won 20 and Tegeta 27. (This is the Detective's "against GT" table.)
+- **Brand pages:** model families now show offers, wins, number of sellers and the winning price (min · median · max). A GT mark appears where GT offered the model. Prices are whole offers, because quantities are not in the export, and the page says so.
+- **Results page:** a finding gives the median price gap across all lost tenders and how many were within 3%.
+
+**Design.** Wide tables fold on a phone: secondary columns hide, headers wrap and padding shrinks. The brand models table fits a 390 px screen. The big seller table still scrolls sideways on a phone, as the Philosopher's rule allows ("glance on a phone, study at a desk"): its finding sentence carries the answer.
+
+**Role walk-throughs (rolesB.js, 13 checks at 1366 and 390, all pass):**
+- CEO: one page gives all five answers, and the market finding names GT's share with its amounts.
+- Tender specialist: the year switch rewrites the findings and stays in the address, section links land, single bidder is compared, and the GT record shows the gap.
+- Top management: GT vs Tegeta says who was cheaper, with counts.
+- Brand manager: the models table carries the GT mark and fits the phone.
+
+Other checks: interact 28/28 at both widths, jsdom passes, and axe shows 0 issues on the category, brand, head-to-head and results pages.
+
+Cut, and why:
+- The old category charts "who wins" (it counted GT companies separately) and "brands in this category": the first is replaced by the seller table, and the second lives on brand pages.
+- "Chance of winning" was already renamed in cycle A.
