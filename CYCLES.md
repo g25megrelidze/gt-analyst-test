@@ -189,3 +189,103 @@ Changed:
 Left (needs data, not design):
 - Complaints board, specification summaries and plan budgets are still marked "soon".
 - The research-to-tender match is by buyer name, so it is a lower bound.
+
+## Restructure (Dec 20)
+Gio's feedback: the site read as "GT Tender Analyst". Home was a tenders page, and the Detective's company work could not be found. He asked to rethink every other section with the same depth as tenders.
+
+Assessment by section, for the four roles:
+- **Home:** tender numbers only. The other four sources were small tiles at the bottom.
+- **News:** 300 raw headlines from five general sites (netgazeti, batumelebi, forbes_ge, agronews, ipn).
+  - Read one by one: 14 of 295 distinct headlines touch GT's brands, rivals, buyers or market. That is 5%.
+  - The rest is politics, crime, weather and sport.
+  - The page showed all 300 with the source's own tags, so a CEO or brand manager had nothing to act on.
+- **Imports:** 48 customs headings in one list, sorted by value.
+  - The top line was petroleum (1.36 bn $), which has nothing to do with GT's sales.
+  - It had no link to vehicle registrations or tenders.
+- **Vehicle market:** a good type × year sheet and a top-30 brands bar, but no view of GT's own brands over time and no share. It also had three "soon" tiles.
+- **Companies:** the tender side only. The page didn't show the same company's brands on the market, its import lines, news, or the Detective's profile.
+- **Brands:** tender offers only. GT's brands had no market view, and nothing showed who else offers GT's brands in tenders (grey sellers).
+- **Reports:** existed only inside tenders. The Detective's work was nowhere.
+
+Changed:
+- **Home is now a door to six areas:** tenders, vehicle market, companies, imports, news and reports.
+  - Each door shows two or three live numbers, one sentence on what they mean, and links to the most used pages.
+  - A "this week" strip runs across the areas.
+  - A "where the sources meet" row has three cross-source findings: tractors imported vs registered, Ford in the market vs in tenders, and a buyer from the news with its tender record.
+- **Tenders became one section.** Everything built before is kept. The old home content (KPIs, newest, deadlines, GT wins, GT by year, where GT doesn't bid) is now the top of the tenders page.
+- **News:**
+  - Each of the 295 headlines was read. The 14 that matter carry a topic (rivals, buyers, demand and state programmes, loans and rates, rules, fuel), one line on what it means for GT, and links to the matching company, buyer, category, brand or import line.
+  - The other 281 headlines are folded away.
+  - New headlines that aren't read yet are matched by names and words, and marked that way.
+  - The page says plainly that the sources are general news, and that auto, agri, construction and business sources would bring more.
+- **Imports:**
+  - Headings are grouped into nine GT business lines: trucks and special vehicles, agri machinery, construction and lifting, parts and tyres, lubricants, waste and municipal, marine, wine and food machinery, lighting and electrical.
+  - Petroleum and the rest sit in a folded "other" list.
+  - Each line shows the year chart, its headings, pieces and price per piece, and the same line in other sources: imports, first registrations of the matching vehicle family, and tender contracts in the matching category.
+  - Finding: in 2025, 4,094 tractors came in but only 1,496 farm machines were first registered. Average tractor price fell from 19.4k $ (2024) to 17.1k $.
+- **Vehicle market:**
+  - New "GT's brands on the market" table, 2021–2026, with rank and share, and the biggest rival brands under it.
+  - GT's brands are 16% of 2026 first registrations (Q1–Q3).
+  - The "soon" tiles are removed.
+- **Companies:** every company and group page now has "the same company in other sources": the Detective's profile and reports, its brands' registrations and rank, its import lines, and news that mentions it.
+- **Brands:**
+  - New top table for GT's brands: registrations, tender offers and wins, and the other companies that offered the same brand in tenders.
+  - Brand pages link to import lines and news.
+  - A market-only page now shows for brands that were never offered in tenders (before, it said "not found").
+- **Reports:** a new section in the menu and on home, with company reports, profiles and tender reports. Report and profile pages render the Detective's markdown with a table of contents.
+- **Menu:** ტენდერები · ავტობაზარი · კომპანიები · ბრენდები · იმპორტი · სიახლეები · ანგარიშები. Sources moved to the footer.
+
+Cut, and why:
+- The raw 300-headline feed as the main news view: 95% of it doesn't concern GT. It is folded, not deleted.
+- Petroleum (2710) and the other non-GT headings as the top of imports: they hid GT's own lines.
+- The "soon" tiles on the vehicle market (brand card, regions, movements): they promised features without data. Brand cards now exist as brand pages.
+- The GT vs Tegeta panel on home: it moved to the companies door and the companies page.
+
+Detective profiles (added after Gio's screenshots, Dec 20 01:47):
+- The notebook session exported the Detective's work: 1,027 profiles (959 companies, 2 groups, 66 brands) and the two group reports, GT and Tegeta. 145 private persons and every staff or owner name were removed before export. The "2 PDFs" were HTML files, so the site renders their text.
+- New pages: Reports (company reports, group and brand profiles, a search over all company profiles ranked by meetings with GT), one page per report with a table of contents, and one page per profile with its tender record and KPIs against GT.
+- Company and brand pages link to their Detective profile.
+- The 19 Nov English and Georgian versions of the two reports were asked for from the notebook; they go in when they arrive.
+
+Role walk-throughs after the restructure:
+- CEO: home answers "where do we stand this week" in one screen (7-day deadlines, new tenders, market change, GT news, watchlist), then six doors. Passed.
+- Top management: GT and Tegeta reports are two clicks from home (Reports door). Passed.
+- Tender specialist: tenders still one click away, with the old overview now at the top of the tenders hub. Passed.
+- Brand manager: brands page opens on GT's brands with registrations, offers, wins and other sellers. Passed.
+
+## Agent cycle A: truth and reading (Dec 20)
+
+What went in first: Gio's screenshots asked for the 19 Nov Detective reports in both languages, and for everything the 15 agents worked out to go into the site. The notes from that study are in docs/agents-study.md.
+
+**Reports in two languages.** The four 19 Nov reports (GT and Tegeta, Georgian and English) now load from data/reports/ with a ქართული / English switch that is remembered. The table of contents stays in view while you read. Numeric columns line up by column, not cell by cell. One mobile number on a group company's contact line was removed as a precaution.
+
+**Philosophy (Philosopher, Economist).** The two laws, "no star without a source" and "no line without a record", were turned into a rule for every block.
+- Each main block ends in one quiet line: its mark, source, date and period rule, plus "რა არ ჩანს" where a limit applies. This now appears on home (one per door), the vehicle market, imports, news, the category page, the company page and the brands page.
+- Marks are shapes as well as colours: ● confirmed, ◐ proposed, ○ weak. Three new marks were added: ◇ derived (2025 Q4), ≤ ceiling (waste containers in customs) and ✎ our reading (news).
+- New page "რისი ცოდნა არ შეგვიძლია" lists 14 limits in one place, each with what it means for the reader.
+
+**UX.**
+- A finding sentence now comes before the chart on the vehicle market, imports, the category page and the company page. It says what happened; the chart shows it.
+- Every column chart has a "ცხრილი" switch that turns it into a table, which also serves screen readers.
+- Bar lists keep their exact values on every row, so they need no switch.
+
+**Design.**
+- Home opens with the Presenter's equation as three links: სახელმწიფო + კერძო = მთელი ბაზარი. A line under it says the two sides are read together but never added.
+- The data bar shows how fresh each source is. On a phone it keeps only the tender date and the limits link.
+
+**Logic (Economist rules).**
+- A share never stands alone: it reads "27 / 72 (38%)".
+- Under 10 cases a table shows "—" instead of a percent.
+- "Chance of winning" on similar tenders became "GT's result in similar tenders", because the site predicts nothing.
+- "Where we don't bid" and "without GT's participation" became "ტენდერები GT-ის შეთავაზების გარეშე" everywhere. The block adds that this doesn't mean GT could have bid.
+- New quarter chart on the vehicle market: 2025 Q4 is striped and marked derived, and 2026 Q2 carries the excise tag.
+
+**Role walk-throughs (rolesA.js, 14 checks at 1366 and 390, all pass):**
+- CEO: every home door names its source and mark, and the freshness line links to the limits page.
+- Top management: the GT report switches between Georgian and English and remembers the choice; its contents links scroll to their sections.
+- Tender specialist: no "missed" wording anywhere; "რა არ ჩანს" lands on the right limit.
+- Brand manager: the quarter chart turns into a table that shows the derived note, and the GT brands table names its source.
+
+Other checks: interact 28/28 at 1366 and 390, interact2 and jsdom pass, axe shows 0 issues on 8 pages, and the numbers scrape matches the last deploy except where formats changed on purpose.
+
+Cut, and why: no blocks were cut this cycle. The bare percentages were cut: a percent without its counts can't be checked.

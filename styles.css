@@ -86,6 +86,8 @@ h3{font-size:15px;font-weight:600;margin:0 0 8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{background:none;border:0;color:var(--ink2);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{background:var(--gt);color:#fff}
+.seg button[aria-pressed="true"]{background:var(--gt);color:#fff}
+.seg{margin:0 0 12px}
 /* sheet */
 .sheetwrap{overflow:auto;padding:6px}
 table.sheet{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:100%}
@@ -308,10 +310,36 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:8px
 .linkp{display:block;text-decoration:none;color:inherit}.linkp:hover h3{text-decoration:underline}
 .chips.tight{gap:6px;margin-top:4px;align-items:center}.chips.tight .chip{padding:2px 8px;font-size:12px}
 article.md h2{font-size:20px;margin:22px 0 8px}article.md h3{font-size:16px;margin:16px 0 6px}article.md p,article.md li{line-height:1.65;font-size:14.5px}article.md blockquote{border-left:3px solid var(--line);margin:8px 0;padding:4px 12px;color:var(--ink2)}
-.split.report{grid-template-columns:240px 1fr}.toc{position:sticky;top:80px;align-self:start}.toc .small{margin:6px 0}
+.split.report{grid-template-columns:240px 1fr}.toc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}.toc .small{margin:6px 0}
 details>summary{cursor:pointer;color:var(--ink2);margin:6px 0}
 @media (max-width:1000px){.doors{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.doors{grid-template-columns:1fr}.hero.home h1{font-size:34px}.split.report{grid-template-columns:1fr}.toc{position:static}}
 .grid2.two{grid-template-columns:1fr 1fr}@media (max-width:900px){.grid2.two{grid-template-columns:1fr}}
 @media (min-width:700px){#nb{min-width:260px}}
 @media (max-width:640px){.door .dn .v{font-size:16px}.door .dn{gap:8px}}
+/* agent cycle A: marks as shapes, block sources, chart/table switch */
+.mk::before{display:inline-block;margin-right:4px;font-size:10px}
+.mk.confirmed::before{content:"●"}.mk.proposed::before{content:"◐"}.mk.weak::before{content:"○"}
+.mk.derived{color:#9ec5ff;border-color:rgba(158,197,255,.45)}.mk.derived::before{content:"◇"}
+.mk.reading{color:var(--ink2);border-color:var(--line)}.mk.reading::before{content:"✎"}
+.mk.ceiling{color:#9ec5ff;border-color:rgba(158,197,255,.45)}.mk.ceiling::before{content:"≤"}
+.bsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--ink2);margin-top:12px;padding-top:8px;border-top:1px dashed var(--line);opacity:.9}
+.bsrc a{text-decoration:underline;text-underline-offset:2px;color:inherit}
+.pc{color:var(--ink2);font-weight:400;font-size:.72em;margin-left:2px}
+.viz{position:relative}
+.viz>.tt{position:absolute;right:0;top:-2px;z-index:2;background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:8px;font:inherit;font-size:11px;padding:2px 8px;cursor:pointer}
+.viz>.tt:hover,.viz>.tt:focus-visible{color:var(--ink);border-color:var(--gt3)}
+.viz>.vchart{padding-top:18px}
+.vtab{padding-top:26px}
+.cct{font-size:10px;color:#9ec5ff;white-space:nowrap;margin-bottom:2px;text-align:center}
+.ccbar.dv{background:repeating-linear-gradient(135deg,rgba(158,197,255,.55) 0 4px,rgba(158,197,255,.25) 4px 8px)!important}
+.finding{font-size:14px;color:var(--ink);margin:2px 0 10px;line-height:1.5}
+.dsrc{margin-top:10px;font-size:11px;color:var(--ink2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eq{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.eq a{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);text-decoration:none;color:var(--ink);min-width:150px}
+.eq a:hover,.eq a:focus-visible{border-color:var(--gt3)}
+.eq b{font-size:15px}.eq span{font-size:12px;color:var(--ink2)}
+.eq i{font-style:normal;align-self:center;font-size:22px;color:var(--gt3)}
+@media (max-width:640px){.eq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.eq a{min-width:0;padding:8px}.eq b{font-size:13px}.eq span{font-size:10.5px}.eq i{display:none}.databar{padding:6px 16px}.dbl a:not(.keep){display:none}}
+
+.dbl{display:inline-flex;flex-wrap:wrap;gap:4px 0}.dbl a+a::before{content:'·';display:inline-block;margin:0 9px;color:var(--ink2);text-decoration:none}
