@@ -330,3 +330,63 @@ Other checks: interact 28/28 at both widths, jsdom passes, and axe shows 0 issue
 Cut, and why:
 - The old category charts "who wins" (it counted GT companies separately) and "brands in this category": the first is replaced by the seller table, and the second lives on brand pages.
 - "Chance of winning" was already renamed in cycle A.
+
+## Agent cycle C: daily use (Dec 20)
+
+**Philosophy (Dreamer, Brain decisions 82 and 83).** The site is meant to be opened every day beside the morning mail. The Dreamer's finish test: a sales colleague finds a live or coming purchase in their own scope within 2 minutes. There is no CRM; whatever is personal stays on the person's own device.
+
+**Functionality.**
+- **ჩემი მიმართულება (my line):** home asks "რომელ მიმართულებაზე მუშაობ?" and offers 7 lines:
+  - cars;
+  - trucks, buses and special vehicles;
+  - waste, municipal and fire;
+  - farm machinery;
+  - construction machinery;
+  - parts;
+  - marine.
+- One tap opens a panel with that line's open tenders, its market research with no tender yet, how many tenders are new since the last visit, GT's record there this year, and the matching registrations and imports. A link opens the library filtered to the line, with a chip to remove the filter.
+- The choice is stored on the device only. Finish test: one tap, 7 rows, under 0.1 s.
+- Lines map to tender categories and vehicle types. Where the type is unknown, English title words decide, so passenger cars are kept apart from trucks.
+- **New since your last visit:** a pale blue dot marks tenders announced after the last day you opened the site. This shows in every tender list, the library table and phone cards, and as a library filter.
+- **დღის მიმოხილვა (morning page):** shows what the 10:00 e-mail would bring:
+  - deadlines in 7 days, or the next ones when the week is empty;
+  - new tenders since the last visit;
+  - GT's latest results;
+  - news for GT;
+  - the market figure.
+- The morning page follows "my line" unless you ask for everything. "ტექსტად კოპირება" puts a plain-text version, ready to paste into an e-mail, on the clipboard (or downloads it), and the page also prints.
+- **One search** now also finds buyers, Detective profiles, import lines and headings, site pages and category pages, beside tenders, companies, brands and news.
+- **პრეზენტაციის რეჟიმი** (footer): hides the marks on single rows and numbers, keeps one per block, and makes key numbers larger. It is remembered on the device.
+- **A print button on every tender card** prints one page for a meeting. Print hides switches, links and the personal panel.
+
+**Design.** The "my line" chips use the same pill as the site's other chips. A chosen chip turns teal. On a phone the choices fold behind "შეცვლა", and the report's table of contents gets larger tap targets.
+
+**Logic.**
+- Registrations of municipal and fire types are too few in the police dictionary to compare, so the panel shows the count with that reason instead of "-80%".
+- Vehicle market research is counted for the cars and trucks lines only, because its type isn't known.
+
+**Role walk-throughs (rolesC.js, 12 checks at 1366 and 390, all pass):**
+- Sales colleague: one tap shows live and coming purchases, the line is remembered, and the library filters to it.
+- CEO: the morning page has its five parts, a Georgian date and follows the line.
+- Top management: presentation mode keeps 5 block marks and hides all row marks, and it is remembered.
+- Tender specialist: the library shows only tenders new since the last visit (13 dots), and the tender card prints.
+- Brand manager: one search for "iveco" finds 30 tenders, 2 brands, 3 profiles and an import heading, and "ტრაქტორ" offers the category page.
+
+Other checks: rolesA and rolesB are re-run and pass, interact passes 28/28 at both widths, jsdom passes, and axe shows 0 issues on home, the morning page, tenders, the report, a profile and the vehicle market.
+
+Cut, and why: nothing was cut. The tender hub's category heading now says each category has five answers, so the chips say where they lead.
+
+## What the three agent cycles took from each agent
+
+- Philosopher: a source and mark under each block, marks as shapes, a finding before each chart, chart-to-table switches, presentation mode, the print card, and "glance on a phone, study at a desk".
+- Economist: shares shown with their counts, no percent under 10 cases, the five answers per category with the six seller figures, single-bidder discount, GT's price gap, and "without a GT bid" wording.
+- Presenter: the state + private = whole market equation on home, one number per tile with its source.
+- Registrar: the quarter chart with the derived 2025 Q4 and the excise tag, the live fleet as a range, and the notes on the 2021 and 2022 anomalies.
+- Dreamer: the "what we cannot know" page, "my line" and its finish test.
+- Detective: both reports in two languages, and the head-to-head table tender by tender.
+- Reporter: news keeps headline, then why it matters, then the source, marked as our reading.
+- Brain, Librarian and Surveyor: the limits page (2025 Q4, regions, waste-container ceiling, oil in the diesel code, imports never added to registrations), the morning page and the personal device-only choices (no CRM).
+- Not built, and why:
+  - Currency switch: the National Bank rates are not on the site yet.
+  - A new visual style: the Philosopher's design grill is still open for Gio.
+  - The live stage screen (decision 100): it needs live data that the static export doesn't carry.
