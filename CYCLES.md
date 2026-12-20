@@ -104,3 +104,33 @@ Changed:
 - Glossary rebuilt: 18 terms (procedure codes, consolidated tenders, market research, CPV, HS, types, colour modes, win share, price basis), searchable, linked from the footer with Sources.
 - Phone: tender facts in two columns; brands table drops the categories column.
 - Results page notes that reasons are quoted from the protocol as stored.
+
+# Deep circles (Dec 20, on Gio's request for three deep passes)
+Full working notes per circle: docs/circle1_assessment.md, docs/circle1_roles.md (and the same for circles 2 and 3).
+
+## Deep circle 1
+Checked: 27 site numbers recomputed from the export (19 matched, 8 wrong); every feature's logic against the data; design against the page plan Doc; 4 role tasks tried end to end on desktop and phone; before and after screenshots of 13 pages; all click tests.
+Found:
+- Wins were undercounted for every company: 55 tenders have their winner only in the offers file (winner chosen, contract not signed). GT Group showed 55 wins instead of 62, Tegeta Toyota Centre 24 instead of 29.
+- Brand wins were matched by company name, which also counted a company's losing second offer as a win (FORD showed 42 wins; the export says 40).
+- Brand names still split (Ford-Werke, Ford Otomotiv, "lveco").
+- Numbers typed in from status notes no longer matched the export (vehicles 2025–26: GT 47,9 მლნ shown, export 48,9 მლნ; single-bidder 62% vs 63%; "297 tenders without GT" had no clear definition).
+- Head-to-head never worked: the page read its choices from the wrong place, so picking companies did nothing. The companies list ignored its search box after reload for the same reason.
+- Similar tenders: a Georgian query found nothing; sizes were ignored ("10 m3 compactor" put a road plate compactor first).
+- No way to compare GT group with Tegeta group (CEO question unanswerable).
+- No "lost to whom" on brand pages (brand manager question unanswerable).
+- Numbers mixed "1,679" and "402,3" styles.
+- Hero took most of the first screen on a computer.
+Changed:
+- Winners now come from the offers file when the tender row has none; wins counted from offer status everywhere (companies, brands, prices, head-to-head).
+- Groups: GT ჯგუფი (2 companies) and თეგეტა ჯგუფი (7) from the export's group field, each with its own profile page, usable in head-to-head. GT vs Tegeta by year on the home page.
+- Companies page: live "who wins" table by year and category, groups counted together; replaces the typed-in panels.
+- Results page KPIs computed live from the export, with clear labels.
+- Head-to-head fixed; shows tenders where they met and who won each.
+- Similar tenders rebuilt: Georgian words mapped to the English title words (35 term groups), size matching (m³, tonnes, hp, seats, litres), type learned from the best matches, each result shows winner, winning brand, contract or offer value, GT result and why it matched.
+- Brand page: "lost where and to whom" (winning brand and winning company).
+- Sheet: growth column (last year against the year before).
+- One number style: space for thousands, comma for decimals.
+- Smaller hero; numbers visible in the first screen.
+After: all 27 numbers match the export (wins now 62 / 29 / 39 / 62; FORD 98 offers / 40 wins by status). Click tests 32/32 pass.
+Left for circle 2: vehicle market hub sheet from the police data, re-announced tender links, chart readability, remaining "soon" boxes, phone check of the new panels.
