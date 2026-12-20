@@ -149,7 +149,7 @@ const V = () => $('#view');
 const PAGES = {};
 function render() {
   const { parts, params } = route(); const k = parts[0] || '';
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.sec === ({ tender: 'tenders', company: 'companies', buyer: 'companies', h2h: 'companies', brand: 'brands', category: 'tenders' }[k] || k)));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.sec === ({ tender: 'tenders', company: 'companies', buyer: 'companies', h2h: 'companies', brand: 'brands', category: 'tenders', watch: 'watch' }[k] || k)));
   window.scrollTo(0, 0);
   if (!PAGES[k]) { V().innerHTML = `<div class="glass panel empty-state">ეს გვერდი არ არსებობს. <a href="#/">მთავარზე დაბრუნება</a></div>`; document.title = 'GT Analyst'; return; }
   try { PAGES[k](parts, params); } catch (e) { console.error(e); V().innerHTML = `<div class="glass panel">შეცდომა: ${esc(e.message)}</div>`; }
@@ -187,7 +187,11 @@ function filterBar(f, extra = false) {
   const yn = { true: 'კი', false: 'არა' };
   const adv = ['buyer', 'proc', 'status', 'sup', 'brand', 'vmin', 'vmax'].some(k => f[k]);
   const buyers = uniq(D.T, 'buyer');
-  let h = `<div class="glass filters" id="fbar"><div class="fgrid">` +
+  const act = FKEYS.filter(k => k !== 's' && f[k]);
+  const yn2 = { true: 'კი', false: 'არა' };
+  const chips = act.length ? `<div class="fchips">${act.map(k => `<button class="fchip" data-unf="${k}" title="მოხსნა">${FLABEL[k] || k}: ${esc((k === 'read' ? READ_L[f[k]] : (k === 'gtbid' || k === 'gtwon') ? yn2[f[k]] : f[k]) || f[k])} ✕</button>`).join('')}</div>` : '';
+  const phone = window.innerWidth < 700;
+  let h = `<div class="glass filters" id="fbar" data-extra="${extra ? 1 : 0}">${phone ? `<details class="fwrap"${act.length ? '' : ''}><summary>ფილტრები${act.length ? ` (${act.length})` : ''}</summary>` : ''}<div class="fgrid">` +
     sel('cat', 'კატეგორია', D.cats, f.cat) + sel('type', 'ტიპი', types, f.type) + sel('year', 'წელი', D.years, f.year) + sel('q', 'კვარტალი', ['Q1', 'Q2', 'Q3', 'Q4'], f.q) +
     sel('gtbid', 'GT-მ მონაწილეობა', ['true', 'false'], f.gtbid, yn) + sel('gtwon', 'GT-მ მოიგო', ['true', 'false'], f.gtwon, yn) +
     sel('read', 'წაკითხვა', ['whole', 'part', 'not', 'new'], f.read, READ_L) + `</div>
@@ -196,18 +200,28 @@ function filterBar(f, extra = false) {
     sel('proc', 'პროცედურა', uniq(D.T, 'proc'), f.proc) + sel('status', 'სტატუსი', uniq(D.T, 'status'), f.status);
   if (extra) h += `<label>მომწოდებელი<input data-f="sup" value="${esc(f.sup || '')}" placeholder="სახელი ან კოდი"></label>` + sel('brand', 'ბრენდი', topBrands(), f.brand) +
     `<label>ღირ. დან (₾)<input data-f="vmin" type="number" value="${esc(f.vmin || '')}"></label><label>მდე (₾)<input data-f="vmax" type="number" value="${esc(f.vmax || '')}"></label>`;
-  h += `</div></details><div class="factions"><span class="dim" id="fcount"></span><button class="btn small" id="fclear">ფილტრების გასუფთავება</button></div></div>`;
+  h += `</div></details>${phone ? '</details>' : ''}${chips}<div class="factions"><span class="dim" id="fcount"></span><button class="btn small" id="fclear">ფილტრების გასუფთავება</button></div></div>`;
   return h;
 }
 const brandKey = b => { let k = String(b || '').split(/\s*(?:\+|\/|;|,|\(| ve )\s*/i)[0].trim(); for (let i = 0; i < 2; i++) k = k.replace(/[\s,]+(S\.p\.A\.?|Ltd\.?|Co\.?|GmbH|A\.Ş\.?|A\.S\.?|S\.A\.?|LLC|SRL|Inc\.?|D\.O\.O\.?|DOO|Motor Corporation|Corporation|Motors?)$/i, ''); return k.toUpperCase(); };
 let _tb; function topBrands() { if (_tb) return _tb; const m = groupSum(D.O.filter(o => o.brand), o => brandKey(o.brand)); _tb = m.filter(x => x.l && x.v >= 2).map(x => x.l).sort(); return _tb; }
+const FLABEL = { cat: 'კატეგორია', type: 'ტიპი', year: 'წელი', q: 'კვარტალი', gtbid: 'GT მონაწ.', gtwon: 'GT მოიგო', read: 'წაკითხვა', buyer: 'შემსყიდველი', proc: 'პროცედურა', status: 'სტატუსი', sup: 'მომწოდებელი', brand: 'ბრენდი', vmin: 'დან', vmax: 'მდე' };
 function wireFilters(base, f, rerender) {
   const bar = $('#fbar'); if (!bar) return;
-  bar.querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => { f[el.dataset.f] = el.value; if (el.dataset.f === 'cat') f.type = ''; setParams(base, f); rerender(); }));
-  $('#fclear').onclick = () => { FKEYS.forEach(k => delete f[k]); setParams(base, f); rerender(); };
+  const extra = bar.dataset.extra === '1';
+  const redrawBar = () => { const st = ['fwrap', 'adv'].map(c => { const d = bar.querySelector('details.' + c); return d ? d.open : null; }); bar.outerHTML = filterBar(f, extra); ['fwrap', 'adv'].forEach((c, i) => { const d = $('#fbar details.' + c); if (d && st[i]) d.open = true; }); wireFilters(base, f, rerender); };
+  bar.querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => { f[el.dataset.f] = el.value; if (el.dataset.f === 'cat') f.type = ''; setParams(base, f); redrawBar(); rerender(); }));
+  bar.querySelectorAll('[data-unf]').forEach(el => el.addEventListener('click', () => { delete f[el.dataset.unf]; if (el.dataset.unf === 'cat') delete f.type; setParams(base, f); redrawBar(); rerender(); }));
+  $('#fclear').onclick = () => { FKEYS.forEach(k => delete f[k]); setParams(base, f); redrawBar(); rerender(); };
+  const n = applyFilters(D.T, f).length; const fc = $('#fcount'); if (fc) fc.textContent = `${N(n)} ტენდერი შეესაბამება`;
 }
+
 const MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
 const READ_L = { whole: 'სრულად წაკითხული', part: 'ნაწილობრივ', not: 'წაუკითხავი', new: 'ახალი (დამატებულია 19 დეკ.)' };
+// watchlist (stored in this browser only)
+const WL = { get: () => { try { return JSON.parse(localStorage.getItem('gta_watch') || '[]'); } catch (e) { return []; } }, has: no => WL.get().includes(no), toggle: no => { const L = WL.get(); const i = L.indexOf(no); if (i >= 0) L.splice(i, 1); else L.unshift(no); localStorage.setItem('gta_watch', JSON.stringify(L)); return i < 0; } };
+const starBtn = no => `<button class="star${WL.has(no) ? ' on' : ''}" data-star="${esc(no)}" title="ჩემს სიაში დამატება" aria-label="ჩემს სიაში">${WL.has(no) ? '★' : '☆'}</button>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const on = WL.toggle(b.dataset.star); document.querySelectorAll(`[data-star="${CSS.escape(b.dataset.star)}"]`).forEach(x => { x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; }); const c = $('#wlcount'); if (c) c.textContent = WL.get().length || ''; });
 const readPill = r => `<span class="pill read-${r}">${READ_L[r] || r}</span>`;
 
 /* ---------- CSV / exports ---------- */
@@ -289,7 +303,7 @@ function hub(params) {
       const w = L.filter(t => t.read === 'whole').length, nw = L.filter(t => t.read === 'new').length, p = L.filter(t => t.read === 'part').length;
       const share = (w + nw) / L.length; const hue = Math.round(32 + share * 118); const col = `hsl(${hue} ${48 + share * 10}% ${30 + share * 6}%)`;
       const h = link('/tenders/library', { ...extra, year: y, q: q || '' });
-      return `<td class="c" style="background:${col}" title="${L.length} ტენდერი · სრულად წაკითხული ${w} · ნაწილობრივ ${p} · წაუკითხავი ${L.length - w - p - nw} · ახალი ${nw}" onclick="location.hash='${h}'">${L.length}<div class="bar"><i style="width:${share * 100}%"></i></div></td>`;
+      return `<td class="c" style="background:${col}" title="${L.length} ტენდერი · სრულად წაკითხული ${w} · ნაწილობრივ ${p} · წაუკითხავი ${L.length - w - p - nw} · ახალი ${nw}" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="location.hash='${h}'">${L.length}<div class="bar"><i style="width:${share * 100}%"></i></div></td>`;
     };
     let tb = '';
     for (const c of [...byCat.keys()].sort((a, b) => a.localeCompare(b, 'ka'))) {
@@ -343,8 +357,11 @@ TSUB.library = params => {
     rows.sort((a, b) => { const x = a[sortK], y = b[sortK]; return (x == null) - (y == null) || (typeof x === 'number' ? (x - y) : String(x).localeCompare(String(y), 'ka')) * dir; });
     const total = rows.length; const pr = rows.slice(page * PS, page * PS + PS);
     const th = (k, l) => `<th data-k="${k}">${l}${sortK === k ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+    if (window.innerWidth < 700) { $('#lib').innerHTML = `<div class="glass panel">${pr.map(t => `<div class="lcard"><div class="lc1"><a class="tn" href="#/tender/${encodeURIComponent(t.no)}">${esc(t.no)}</a>${starBtn(t.no)}</div><a class="lct clamp2" href="#/tender/${encodeURIComponent(t.no)}">${esc(t.title)}</a><div class="dim small clamp1">${esc(t.buyer)}</div><div class="lc2"><span>${M(t.con || t.est)}</span><span>${esc(t.dl || t.ann || '')}</span>${t.gt_won ? '<span class="pill gt">GT მოიგო</span>' : t.gt_bid ? '<span class="pill">GT მონაწ.</span>' : ''}</div></div>`).join('') || '<div class="empty-state">ვერ მოიძებნა</div>'}</div><div class="pager">${N(total)} ტენდერი · გვერდი ${page + 1} / ${Math.max(1, Math.ceil(total / PS))} <button class="btn small" id="pp">‹</button><button class="btn small" id="pn">›</button></div>`;
+      $('#pp').onclick = () => { if (page > 0) { page--; draw(); scrollTo(0, 0); } }; $('#pn').onclick = () => { if ((page + 1) * PS < total) { page++; draw(); scrollTo(0, 0); } };
+      $('#xcsv').onclick = () => download('gt-analyst-tenders.csv', toCSV(rows, TCOLS)); $('#xai').onclick = () => aiExport(rows); return; }
     $('#lib').innerHTML = `<div class="glass tablewrap"><table class="data"><thead><tr>${th('no', '№')}${th('title', 'დასახელება')}${th('buyer', 'შემსყიდველი')}${th('cat', 'კატეგორია')}${th('est', 'სავარ. ღირ.')}${th('ann', 'გამოცხ.')}${th('dl', 'ვადა')}${th('status', 'სტატუსი')}${th('bidders', 'მონ.')}${th('winner', 'გამარჯვებული')}${th('con', 'ხელშ.')}<th>GT</th>${th('read', 'წაკ.')}</tr></thead><tbody>
-      ${pr.map(t => `<tr><td><a class="tn" href="#/tender/${encodeURIComponent(t.no)}">${esc(t.no)}</a></td><td class="tcell"><div class="clamp2" title="${esc(t.title)}">${esc(t.title)}</div><div class="dim small">${esc(t.type)}</div></td><td>${esc(t.buyer)}</td><td>${esc(t.cat)}</td><td class="num">${M(t.est)}</td><td class="num">${esc(t.ann)}</td><td class="num">${esc(t.dl)}</td><td>${esc(t.status)}</td><td class="num">${N(t.bidders)}</td><td>${t.winner ? `<a href="#/company/${encodeURIComponent(t.winner_code || t.winner)}">${esc(t.winner)}</a>` : '—'}</td><td class="num">${M(t.con)}</td><td>${t.gt_won ? '<span class="pill gt">მოიგო</span>' : t.gt_bid ? '<span class="pill">მონაწ.</span>' : ''}</td><td>${readPill(t.read)}</td></tr>`).join('') || `<tr><td colspan="13" class="empty-state">ვერ მოიძებნა</td></tr>`}
+      ${pr.map(t => `<tr><td class="nowrap">${starBtn(t.no)}<a class="tn" href="#/tender/${encodeURIComponent(t.no)}">${esc(t.no)}</a></td><td class="tcell"><div class="clamp2" title="${esc(t.title)}">${esc(t.title)}</div><div class="dim small">${esc(t.type)}</div></td><td>${esc(t.buyer)}</td><td>${esc(t.cat)}</td><td class="num">${M(t.est)}</td><td class="num">${esc(t.ann)}</td><td class="num">${esc(t.dl)}</td><td>${esc(t.status)}</td><td class="num">${N(t.bidders)}</td><td>${t.winner ? `<a href="#/company/${encodeURIComponent(t.winner_code || t.winner)}">${esc(t.winner)}</a>` : '—'}</td><td class="num">${M(t.con)}</td><td>${t.gt_won ? '<span class="pill gt">მოიგო</span>' : t.gt_bid ? '<span class="pill">მონაწ.</span>' : ''}</td><td>${readPill(t.read)}</td></tr>`).join('') || `<tr><td colspan="13" class="empty-state">ვერ მოიძებნა</td></tr>`}
       </tbody></table></div><div class="pager">${N(total)} ტენდერი · გვერდი ${page + 1} / ${Math.max(1, Math.ceil(total / PS))} <button class="btn small" id="pp">‹</button><button class="btn small" id="pn">›</button></div>`;
     $('#lib').querySelectorAll('th[data-k]').forEach(h => h.onclick = () => { const k = h.dataset.k; if (sortK === k) dir = -dir; else { sortK = k; dir = -1; } f.sort = sortK; f.dir = dir > 0 ? 'asc' : ''; setParams(base, f); draw(); });
     $('#pp').onclick = () => { if (page > 0) { page--; draw(); } }; $('#pn').onclick = () => { if ((page + 1) * PS < total) { page++; draw(); } };
@@ -366,7 +383,7 @@ PAGES.tender = parts => {
   const ks = D.contracts.filter(k => String(pick(k, 'tender_no') || '') === t.no);
   const sim = similarTo(t).slice(0, 5);
   V().innerHTML = crumbs(['ტენდერები', '#/tenders'], ['ბიბლიოთეკა', '#/tenders/library'], [t.no]) + `
-  <div class="glass panel"><div class="card-head"><div><h1 class="pg tt" style="margin-top:0" title="${esc(t.title)}">${esc(t.title)}</h1><div class="muted">${esc(t.no)} <button class="btn tiny" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(t.no)}');this.textContent='დაკოპირდა'">კოპირება</button> · ${t.buyer ? `<a href="#/buyer/${encodeURIComponent(t.buyer)}">${esc(t.buyer)}</a>` : ''}</div></div>
+  <div class="glass panel"><div class="card-head"><div><h1 class="pg tt" style="margin-top:0" title="${esc(t.title)}">${esc(t.title)}</h1><div class="muted">${starBtn(t.no)} ${esc(t.no)} <button class="btn tiny" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(t.no)}');this.textContent='დაკოპირდა'">კოპირება</button> · ${t.buyer ? `<a href="#/buyer/${encodeURIComponent(t.buyer)}">${esc(t.buyer)}</a>` : ''}</div></div>
    <div>${mk(t.mark)} ${readPill(t.read)} ${t.url ? `<a class="btn small" href="${esc(t.url)}" target="_blank" rel="noopener">პორტალზე ნახვა ↗</a>` : `<a class="btn small" href="https://tenders.procurement.gov.ge/" target="_blank" rel="noopener">პორტალი ↗</a>`}</div></div>
    <div class="facts">${[['კატეგორია', `<a href="#/category/${encodeURIComponent(t.cat)}">${esc(t.cat)}</a>`], ['ტიპი', esc(t.type)], ['პროცედურა', esc(t.proc)], ['სტატუსი', esc(t.status)], ['გამოცხადდა', esc(t.ann)], ['ვადა', esc(t.dl) + (t.dl ? (() => { const d = Math.round((new Date(t.dl) - new Date(new Date().toISOString().slice(0, 10))) / 864e5); return d >= 0 ? ` <span class="pill warn">${d === 0 ? 'დღეს' : d + ' დღე'}</span>` : ''; })() : '')], ['სავარაუდო ღირებულება', M(t.est)], ['ხელშეკრულება', M(t.con)], ['მონაწილე', N(t.bidders)], ['გამარჯვებული', t.winner ? `<a href="#/company/${encodeURIComponent(t.winner_code || t.winner)}">${esc(t.winner)}</a>` : '—']].map(([l, v]) => `<div class="fact"><div class="l">${l}</div><div class="v">${v || '—'}</div></div>`).join('')}</div></div>
   <div class="glass panel"><h3>რა მოითხოვეს</h3>${placeholder('სპეციფიკაციის მოკლე შინაარსი, გამოცდილება, სერტიფიკატები, წარმოშობა, გარანტია, მიწოდების ვადა', 'ექსპორტის reading notes-დან შეივსება')}</div>
@@ -607,6 +624,15 @@ PAGES.news = (parts, params = {}) => {
   $('#nq').oninput = () => { lim = 40; draw(); }; $('#ns').onchange = () => { lim = 40; draw(); }; draw();
 };
 
+/* ---------- Watchlist ---------- */
+PAGES.watch = () => {
+  const L = WL.get().map(n => D.byNo.get(n)).filter(Boolean);
+  const today = new Date().toISOString().slice(0, 10);
+  V().innerHTML = crumbs(['მთავარი', '#/'], ['ჩემი სია']) + `<h1 class="pg">ჩემი სია</h1><p class="lead">ტენდერები, რომლებსაც ★ დაუსვით. სია ინახება ამ ბრაუზერში.</p>
+  ${L.length ? `<div class="glass panel">${L.map(t => { const d = t.dl && t.dl >= today ? Math.round((new Date(t.dl) - new Date(today)) / 864e5) : null; return `<div class="wrow">${starBtn(t.no)}${trow(t, `<span class="tn">${esc(t.no)}</span>`, `${t.buyer} · ${t.status || ''}${d != null ? ` · ${d === 0 ? 'ვადა დღეს' : d + ' დღე დარჩა'}` : ''}`, M(t.con || t.est))}</div>`; }).join('')}</div><button class="btn small" id="wlx">სია Excel-ში (CSV)</button>` : `<div class="glass panel empty-state">სია ცარიელია. ტენდერის ნომერთან ★ დააჭირეთ, რომ აქ გამოჩნდეს.</div>`}`;
+  const x = $('#wlx'); if (x) x.onclick = () => download('gt-analyst-my-list.csv', toCSV(L, TCOLS));
+};
+
 /* ---------- Brand page ---------- */
 const brandLink = b => { const k = brandKey(b); return k ? `<a href="#/brand/${encodeURIComponent(k)}">${esc(b)}</a>` : esc(b || '—'); };
 PAGES.brands = () => {
@@ -685,11 +711,11 @@ PAGES.search = (parts, params) => {
 /* ---------- Boot ---------- */
 async function start() {
   $('#app').hidden = false;
-  $('#view').innerHTML = '<div class="empty-state">იტვირთება…</div>';
-  await loadAll(); dataBar(); render();
+  $('#view').innerHTML = '<div class="loader"><div class="ring"></div><div>მონაცემები იტვირთება…</div></div>';
+  await loadAll(); dataBar(); render(); $('#wlcount').textContent = WL.get().length || '';
   window.addEventListener('hashchange', render);
   document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#topsearch input').focus(); } });
-  $('#topsearch').onsubmit = e => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); if (!q) return; const t = D.byNo.get(q.toUpperCase()) || D.byNo.get(q); location.hash = t ? '#/tender/' + encodeURIComponent(t.no) : link('/search', { q }); };
+  $('#topsearch').onsubmit = e => { e.preventDefault(); const q = e.target.querySelector('input').value.trim(); if (!q) return; const t = D.byNo.get(q.toUpperCase()) || D.byNo.get(q); e.target.querySelector('input').value = t ? '' : q; e.target.querySelector('input').blur(); location.hash = t ? '#/tender/' + encodeURIComponent(t.no) : link('/search', { q }); };
 }
 start();
 })();

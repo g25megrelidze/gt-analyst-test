@@ -52,3 +52,24 @@ Changed:
 - "/" key jumps to search. Page title in the browser tab follows the page.
 - Print layout (white, no menus) and a Print / PDF button on Reports.
 - Model names normalised; "private person" shown as ფიზიკური პირი; "not found" page for wrong addresses.
+
+## Cycle 3 (Dec 20)
+Checked: scripted click-through of 20 actions on desktop and phone (filters, sort, paging, search, sheet clicks, quarter view, expand rows, prices, reports, similar, news, brands, imports), phone layouts, accessibility basics.
+Role walkthroughs:
+- CEO: home reads well; wanted fewer steps to the numbers he quotes (kept).
+- Top management: filters gave no sign of what was active.
+- Tender specialist: wanted to keep a short list of tenders to follow; on a phone the library table was unreadable.
+- Brand manager: brand search worked after cycle 2; no new gaps.
+Found:
+- Bug: "clear filters" emptied the results but left the old values in the dropdowns.
+- Bug: after choosing a category, the type list still offered every type.
+- Bug: the result count next to the filters was never filled in.
+- Bug: the top search box kept the previous text after a search.
+- Phone: filters took a full screen before the results; library table cut off.
+- No keyboard focus outline; sheet cells could not be reached with the keyboard; grey hint text slightly low contrast.
+Changed:
+- Filters redraw after each change: type list follows category, active filters shown as removable chips, live "N tenders match" count.
+- Phone: filters fold into one "Filters (N)" line; library shows cards (number, title, buyer, value, date, GT badge).
+- New "★ My list": star any tender (library, tender page), list page with days left and CSV export, count in the menu. Saved in the browser.
+- Loading spinner instead of plain text; focus outlines; sheet cells open with Enter; lighter hint text.
+- Top search clears after jumping to a tender.
