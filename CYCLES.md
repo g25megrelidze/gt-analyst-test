@@ -402,3 +402,14 @@ Gio's correction: a lot of important text was in English. Goal: Georgian by defa
 - Leftover English labels fixed: company tree table (status, country, headers), data file names on Sources, offer brand/model notes, "private person", similar-tender reasons ("რატომ ჰგავს"), placeholders.
 - Privacy: staff names removed from profile texts; private persons' and sole traders' names removed from offer brand fields.
 - Left in English on purpose: company, brand and model names as the companies write them; web addresses; codes; news headlines in their source language.
+
+## Café structure, Pirosmani shell (21 Dec 2026)
+
+Gio's ask: rebuild the test site around the new front door and café from his design channel, with marked placeholders for every picture and video he is still making. Structure only; all data, numbers, Georgian-first texts and features kept.
+
+- Front door (first visit in a browser session, at the root address): painted black canvas background (soft horizontal strokes, slight ochre, lighter centre, vignette), round lamp badge placeholder for the 5 s lighting-up video, glass pill GEO | ENG with შესვლა / Start. GEO/ENG sets the same language switch as the header.
+- Start: building placeholder with the sign "ანალიტიკოსების კანცელარია", zoom-to-doorman placeholder, calm doorman placeholder with 4 liquid-glass code boxes. Wrong code: frown placeholder and the boxes shake. Right code: door-opening placeholder, then the café. The code is visual only; it is kept in the code as a hash, and the PINS list has a level field for CEO / manager / sales later. Deep links (a tender, a company) open straight away; footer "შესასვლელი თავიდან" replays the entry.
+- Café (#/): café painting placeholder, nothing clickable inside, no numbers. Computer: one bottom row of 5 glass tabs with a thin cream outline. Phone: bottom bar with 5 icons and short names.
+- Tabs: ტენდერები, ავტობაზარი, კომპანიები, იმპორტი, სიახლეები. Opening a tab from the café plays the blind rolling up; work areas sit on the black canvas with the existing teal glass panels; the lamp at top left returns to the café; tabs stay visible.
+- Reports: no tab. Tender reports stay inside Tenders; the GT and Tegeta reports, Detective profiles and brands now sit in a panel at the top of Companies (their pages highlight the Companies tab). The old home gateway is kept at #/overview, linked from the footer, together with reports and brands links.
+- Header: lamp, search, ★ my list, sound button placeholder (off by default, toggles only the icon), ქართ / EN.

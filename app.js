@@ -172,7 +172,11 @@ const V = () => $('#view');
 const PAGES = {};
 function render() {
   const { parts, params } = route(); const k = parts[0] || '';
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.sec === ({ report: 'reports', profile: 'reports', tender: 'tenders', company: 'companies', buyer: 'companies', buyers: 'companies', h2h: 'companies', brand: 'brands', category: 'tenders', watch: 'watch' }[k] || k)));
+  const sec = ({ report: 'companies', reports: 'companies', profile: 'companies', tender: 'tenders', company: 'companies', buyer: 'companies', buyers: 'companies', h2h: 'companies', brand: 'companies', brands: 'companies', category: 'tenders', watch: 'tenders' }[k] || k);
+  document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.sec === sec; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.body.classList.toggle('cafe', k === '');
+  if (render.prev === '' && k !== '' && render.prev !== undefined && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const b = document.createElement('div'); b.className = 'blind'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); setTimeout(() => b.remove(), 900); }
+  render.prev = k;
   window.scrollTo(0, 0);
   if (!PAGES[k]) { V().innerHTML = `<div class="glass panel empty-state">ეს გვერდი არ არსებობს. <a href="#/">მთავარზე დაბრუნება</a></div>`; document.title = 'GT Analyst'; return; }
   try { PAGES[k](parts, params); } catch (e) { console.error(e); V().innerHTML = `<div class="glass panel">შეცდომა: ${esc(e.message)}</div>`; }
@@ -383,7 +387,71 @@ const detFor = (name, code, key) => { const P = DET().profiles || []; if (key &&
 const detText = t => md(String(t || '').replace(/\n(?![-*|#]|\d+\.)/g, '\n\n'));
 
 /* =================== HOME: a door to every data area =================== */
+/* ---------- Café: the main menu after the doorman (painting placeholder, no numbers) ---------- */
+const PH = (key, label, note, cls = '') => `<div class="ph-media ${cls}" role="img" aria-label="${esc(label)}"><span class="phk">PLACEHOLDER</span><b>${esc(label)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>`;
 PAGES[''] = () => {
+  V().innerHTML = `<h1 class="sr-only">GT Analyst: კაფე</h1><section class="cafe-wrap">${PH('cafe', 'ღამის კაფე: ნახატი', 'აქ ჩაჯდება ფიროსმანის სტილის კაფის ნახატი, ყოველთვის ღამე, ძალიან მცირე მოძრაობით. ნახატში არაფერი იჭერს დაწკაპუნებას, რიცხვები არ არის. სამუშაო სივრცეები ქვემოთ, ხუთ ღილაკშია.', 'cafe-art')}</section>`;
+};
+/* ---------- Entry: front door, building, doorman with a visual PIN (no real security) ---------- */
+const ENTRY_TX = { ka: { start: 'შესვლა', pin: 'შეიყვანეთ ოთხნიშნა კოდი', wrong: 'კოდი არ ემთხვევა. სცადეთ თავიდან.', ok: 'კარი იღება…', digit: 'ციფრი', sign: 'ანალიტიკოსების კანცელარია' }, en: { start: 'Start', pin: 'Enter the 4-digit code', wrong: 'The code does not match. Try again.', ok: 'The door opens…', digit: 'digit', sign: 'ანალიტიკოსების კანცელარია' } };
+// one test code opens everything for now; later each code carries its own level (CEO, manager, sales)
+const PINS = [{ h: '008adaec0768c55fd451604567b93151a46fc7340fec2e6eb4b378258e1f5119', level: 'all' }];
+const sha = async t => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+const ENTRY = {
+  el: () => $('#entry'),
+  tx: () => ENTRY_TX[LANG.get()],
+  wait: ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 300) : ms)),
+  show(html) { const e = ENTRY.el(); const old = e.querySelector('.stage'); const put = () => { e.innerHTML = `<div class="bg canvas" aria-hidden="true"></div><div class="stage">${html}</div>`; }; if (old) { old.classList.add('out'); return new Promise(r => setTimeout(() => { put(); r(); }, 420)); } put(); return Promise.resolve(); },
+  open() { const e = ENTRY.el(); e.hidden = false; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', 'GT Analyst: შესასვლელი'); $('#app').setAttribute('aria-hidden', 'true'); ENTRY.door(); },
+  door() {
+    const t = ENTRY.tx(); const L = LANG.get();
+    ENTRY.show(`<div class="ph-media badge-ph" role="img" aria-label="GT Analyst"><svg class="lampico" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5h8M14 5v3h4V5M11 8h10l-1.5 3h-7zM13 11c-4 3-5 7-3 11h12c2-4 1-8-3-11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 14c-1.6 2-1.6 3.6 0 5 1.6-1.4 1.6-3 0-5z" fill="currentColor"/><path d="M9 22h14v3H9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>GT Analyst</b><span class="phk">PLACEHOLDER</span><small>ლამპის ანთების ვიდეო, 5 წმ</small></div>
+      <div class="entry-pill" role="group" aria-label="ენა და შესვლა"><button type="button" class="lg" data-el="ka" aria-pressed="${L === 'ka'}" lang="ka">GEO</button><span class="dv" aria-hidden="true"></span><button type="button" class="lg" data-el="en" aria-pressed="${L === 'en'}" lang="en">ENG</button><button type="button" class="go" id="egoBtn">${t.start}</button></div>`).then(() => {
+      ENTRY.el().querySelectorAll('[data-el]').forEach(b => b.onclick = () => { LANG.set(b.dataset.el); document.querySelectorAll('[data-ui-lang]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.uiLang === LANG.get()))); ENTRY.el().querySelectorAll('[data-el]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.el === LANG.get()))); $('#egoBtn').textContent = ENTRY.tx().start; });
+      $('#egoBtn').onclick = () => ENTRY.walk(); $('#egoBtn').focus();
+    });
+  },
+  async walk() {
+    const t = ENTRY.tx();
+    await ENTRY.show(`<div class="ph-media scene-ph" role="img" aria-label="${esc(t.sign)}"><span class="sign">${esc(t.sign)}</span><span class="phk">PLACEHOLDER</span><b>ნახატი: შენობა</b><small>ფიროსმანის სტილის შენობა, კარზე წარწერით</small></div>`);
+    await ENTRY.wait(1700);
+    await ENTRY.show(`<div class="ph-media scene-ph" role="img" aria-label="კარისკაცთან მიახლოება"><span class="phk">PLACEHOLDER</span><b>ვიდეო: მიახლოება კარისკაცთან</b><small>კამერა შენობიდან კარისკაცამდე მიდის</small></div>`);
+    await ENTRY.wait(1600);
+    ENTRY.doorman();
+  },
+  doorman(state = 'calm') {
+    const t = ENTRY.tx();
+    const face = state === 'frown' ? ['ნახატი: კარისკაცი წარბშეკრული', 'არასწორი კოდი: წარბშეკრული სახე, თავის გაქნევა, ხელი მაღლა'] : ['ნახატი: მშვიდი კარისკაცი', 'კარისკაცი კოდს ელოდება'];
+    const box = ENTRY.el().querySelector('.facebox');
+    if (box) { box.innerHTML = `<span class="phk">PLACEHOLDER</span><b>${esc(face[0])}</b><small>${esc(face[1])}</small>`; return; }
+    ENTRY.show(`<div class="ph-media scene-ph facebox" role="img" aria-label="კარისკაცი"><span class="phk">PLACEHOLDER</span><b>${esc(face[0])}</b><small>${esc(face[1])}</small></div>
+      <div><div class="pinrow" role="group" aria-label="${esc(t.pin)}">${[1, 2, 3, 4].map(i => `<input type="password" inputmode="numeric" autocomplete="off" maxlength="1" pattern="[0-9]*" aria-label="${esc(t.digit)} ${i}">`).join('')}</div><p class="pinmsg" id="pinmsg" aria-live="polite">${esc(t.pin)}</p></div>`).then(() => {
+      const ins = [...ENTRY.el().querySelectorAll('.pinrow input')]; ins[0].focus();
+      ins.forEach((inp, i) => {
+        inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && i < 3) ins[i + 1].focus(); if (ins.every(x => x.value)) ENTRY.check(ins); };
+        inp.onkeydown = e => { if (e.key === 'Backspace' && !inp.value && i > 0) { ins[i - 1].focus(); ins[i - 1].value = ''; } };
+        inp.onpaste = e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4); if (d.length === 4) { e.preventDefault(); d.split('').forEach((c, j) => ins[j].value = c); ENTRY.check(ins); } };
+      });
+    });
+  },
+  async check(ins) {
+    const t = ENTRY.tx(); const code = ins.map(x => x.value).join('');
+    let hit = null; try { const h = await sha('gta:' + code); hit = PINS.find(p => p.h === h); } catch (e) { hit = null; }
+    if (!hit) {
+      ENTRY.doorman('frown'); const row = ENTRY.el().querySelector('.pinrow'); row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+      const m = $('#pinmsg'); m.textContent = t.wrong; m.classList.add('bad');
+      ins.forEach(x => x.value = ''); ins[0].focus();
+      clearTimeout(ENTRY._t); ENTRY._t = setTimeout(() => { ENTRY.doorman('calm'); m.classList.remove('bad'); m.textContent = t.pin; }, 1600);
+      return;
+    }
+    $('#pinmsg').textContent = t.ok; sessionStorage.setItem('gta-level', hit.level);
+    await ENTRY.show(`<div class="ph-media scene-ph" role="img" aria-label="კარი იღება"><span class="phk">PLACEHOLDER</span><b>ვიდეო: კარი იღება</b><small>კარისკაცი იღიმება, თავს უკრავს და კარისკენ მიუთითებს</small></div>`);
+    await ENTRY.wait(1500);
+    ENTRY.close();
+  },
+  close() { sessionStorage.setItem('gta-in', '1'); const e = ENTRY.el(); e.style.transition = 'opacity .5s'; e.style.opacity = '0'; $('#app').removeAttribute('aria-hidden'); setTimeout(() => { e.hidden = true; e.innerHTML = ''; e.style.opacity = ''; if (location.hash && location.hash !== '#/') location.hash = '#/'; else render(); }, 500); }
+};
+PAGES.overview = () => {
   const T = D.T; const today = TODAY(); const wk = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
   const yL = D.years[D.years.length - 1];
   const TY = T.filter(t => t.year === yL); const gtB = TY.filter(t => t.gt_bid).length, gtW = TY.filter(t => t.gt_won).length, gtM = TY.filter(t => t.gt_won).reduce((s, t) => s + (t.con || 0), 0);
@@ -825,7 +893,7 @@ PAGES.vehicles = (parts, params = {}) => {
 /* ---------- Companies ---------- */
 PAGES.companies = (parts, params = {}) => {
   const f = { ...params };
-  V().innerHTML = crumbs(['მთავარი', '#/'], ['კომპანიები და კონკურენცია']) + `<h1 class="pg">კომპანიები და კონკურენცია</h1><p class="lead">ყველა მონაწილე, გამარჯვებული და შემსყიდველი ერთ გვერდზე. ბიბლიოთეკაში ${N(FACTS.library.companies)} კომპანიაა (${N(FACTS.library.multi)} რამდენიმე წერილობით).</p>
+  V().innerHTML = crumbs(['მთავარი', '#/'], ['კომპანიები და კონკურენცია']) + `<h1 class="pg">კომპანიები და კონკურენცია</h1><p class="lead">ყველა მონაწილე, გამარჯვებული და შემსყიდველი ერთ გვერდზე. ბიბლიოთეკაში ${N(FACTS.library.companies)} კომპანიაა (${N(FACTS.library.multi)} რამდენიმე წერილობით).</p>${(() => { const det = DET(); const R = det.reports || []; const P = det.profiles || []; return `<div class="glass panel"><div class="phd"><h3>ანგარიშები და პროფილები</h3><a class="more" href="#/reports">ყველა ანგარიში და პროფილი →</a></div><div class="tiles">${R.map(r => `<a class="glass tile" href="#/report/${encodeURIComponent(r.id)}"><div class="t">${esc(r.title)}</div><div class="d">${esc(r.company || '')}${r.date ? ' · ' + esc(r.date) : ''}</div></a>`).join('')}<a class="glass tile" href="#/reports"><div class="t">Detective-ის პროფილები</div><div class="d">${N(P.length)} პროფილი: ჯგუფები, ბრენდები, კომპანიები</div></a><a class="glass tile" href="#/brands"><div class="t">ბრენდები</div><div class="d">ვინ რა ბრენდით მონაწილეობს და რეგისტრაციები</div></a></div></div>`; })()}
   <div class="glass panel"><div class="phd"><h3>ვინ იგებს</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="bdy" aria-label="წელი"><option value="">ყველა წელი</option>${D.years.map(y => `<option${y === f.y ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select><select id="bdc" aria-label="კატეგორია"><option value="">ყველა კატეგორია</option>${D.cats.map(c => `<option${c === f.c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div><div id="bdout"></div></div>
   ${sampleNote()}
   <div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap"><input id="cs" placeholder="კომპანიის ძიება (სახელი ან კოდი)" value="${esc(f.s || '')}" style="flex:1;min-width:240px"><a class="btn" href="#/h2h">პირისპირ შედარება</a><a class="btn" href="#/buyers">შემსყიდველები</a></div><div id="cl"></div>
@@ -1162,7 +1230,7 @@ function md(src) {
 /* ---------- Reports: the Detective's company reports and the tender reports ---------- */
 PAGES.reports = () => {
   const det = DET(); const R = det.reports || []; const P = det.profiles || [];
-  V().innerHTML = crumbs(['მთავარი', '#/'], ['ანგარიშები']) + `<h1 class="pg">ანგარიშები</h1><p class="lead">მზა ანგარიშები ერთ ადგილას: Detective-ის კომპანიების ანგარიშები და პროფილები, ტენდერების ანგარიშები და ექსპორტი.</p>
+  V().innerHTML = crumbs(['კომპანიები', '#/companies'], ['ანგარიშები']) + `<h1 class="pg">ანგარიშები</h1><p class="lead">მზა ანგარიშები ერთ ადგილას: Detective-ის კომპანიების ანგარიშები და პროფილები, ტენდერების ანგარიშები და ექსპორტი.</p>
   <h2>კომპანიების ანგარიშები</h2>
   ${R.length ? `<div class="tiles">${R.map(r => `<a class="glass tile" href="#/report/${encodeURIComponent(r.id)}"><div class="t">${esc(r.title)}</div><div class="d">${esc(r.company || '')}${r.date ? ' · ' + esc(r.date) : ''}</div><div class="d">${esc(r.summary || '')}</div></a>`).join('')}</div>` : `<div class="banner ph"><span class="mk ph">მალე</span> Detective-ის ორი ანგარიში (GT Group, თეგეტა) ლეპტოპის სესიიდან მოდის. როგორც კი გადმოვა, აქ და კომპანიის გვერდზე გამოჩნდება.</div>`}
   ${P.length ? `<h2>Detective-ის პროფილები (${N(P.length)})</h2><div class="glass panel"><h3>ჯგუფები</h3><div class="chips">${P.filter(p => p.kind === 'group').map(p => `<a class="chip" href="#/profile/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join('')}</div><h3>ბრენდები (${N(P.filter(p => p.kind === 'brand').length)})</h3><div class="chips">${P.filter(p => p.kind === 'brand').map(p => `<a class="chip" href="#/profile/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join('')}</div><h3>კომპანიები (${N(P.filter(p => p.kind === 'company').length)})</h3><input id="pq" type="search" placeholder="კომპანიის სახელი ან კოდი" aria-label="კომპანიის ძიება" style="width:100%;max-width:420px;margin:4px 0 10px"><div id="plist"></div><p class="dim small">ყველა კომპანია, რომელიც 2025–2026 წლის არეალის ტენდერებში მონაწილეობდა, Detective-ის რიგით. ფიზიკური პირები და ადამიანების სახელები ამოღებულია.</p></div>` : ''}
@@ -1172,10 +1240,10 @@ PAGES.reports = () => {
 };
 PAGES.report = parts => {
   const id = decodeURIComponent(parts[1] || ''); const r = (DET().reports || []).find(x => x.id === id);
-  if (!r) { V().innerHTML = crumbs(['მთავარი', '#/'], ['ანგარიშები', '#/reports'], ['ვერ მოიძებნა']) + '<h1 class="pg">ანგარიში ვერ მოიძებნა</h1>'; return; }
+  if (!r) { V().innerHTML = crumbs(['კომპანიები', '#/companies'], ['ანგარიშები', '#/reports'], ['ვერ მოიძებნა']) + '<h1 class="pg">ანგარიში ვერ მოიძებნა</h1>'; return; }
   const langs = Object.keys(r.files || {}); let lang = localStorage.getItem('gta-rlang') || 'ka'; if (!langs.includes(lang)) lang = langs[0];
   const ent = r.entity ? D.cBy.get(r.entity) : null;
-  V().innerHTML = crumbs(['მთავარი', '#/'], ['ანგარიშები', '#/reports'], [r.title]) + `<h1 class="pg">${esc(r.title)}</h1><p class="lead">${esc(r.company || '')}${r.date ? ' · ' + esc(r.date) : ''} · Detective ${mk('proposed')}${ent ? ` · <a href="#/company/${encodeURIComponent(ent.key)}">ტენდერები და ბაზარი ამ კომპანიაზე →</a>` : ''}</p>
+  V().innerHTML = crumbs(['კომპანიები', '#/companies'], ['ანგარიშები', '#/reports'], [r.title]) + `<h1 class="pg">${esc(r.title)}</h1><p class="lead">${esc(r.company || '')}${r.date ? ' · ' + esc(r.date) : ''} · Detective ${mk('proposed')}${ent ? ` · <a href="#/company/${encodeURIComponent(ent.key)}">ტენდერები და ბაზარი ამ კომპანიაზე →</a>` : ''}</p>
   ${langs.length > 1 ? `<div class="seg" role="group" aria-label="ენა">${langs.map(l => `<button type="button" data-lang="${l}" aria-pressed="${l === lang}">${l === 'ka' ? 'ქართული' : 'English'}</button>`).join('')}</div>` : ''}
   <div class="split report"><div class="glass panel toc"><h3>შინაარსი</h3><div id="rtoc" class="dim small">იტვირთება…</div></div><article class="glass panel md" id="rbody"><div class="dim">იტვირთება…</div></article></div>
   <p class="dim small">ანგარიში შედგენილია მხოლოდ საჯარო წყაროებით. პირების სახელები და პირადი კონტაქტები ამოღებულია. ფრჩხილებში წყაროს ნომრებია, ისინი ანგარიშის ბოლოს ცხრილშია.</p>`;
@@ -1192,12 +1260,12 @@ PAGES.report = parts => {
 };
 PAGES.profile = parts => {
   const id = decodeURIComponent(parts[1] || ''); const p = (DET().profiles || []).find(x => x.id === id);
-  if (!p) { V().innerHTML = crumbs(['მთავარი', '#/'], ['ანგარიშები', '#/reports'], ['ვერ მოიძებნა']) + '<h1 class="pg">პროფილი ვერ მოიძებნა</h1>'; return; }
+  if (!p) { V().innerHTML = crumbs(['კომპანიები', '#/companies'], ['ანგარიშები', '#/reports'], ['ვერ მოიძებნა']) + '<h1 class="pg">პროფილი ვერ მოიძებნა</h1>'; return; }
   const draw = x => {
     const ent = p.kind === 'group' ? D.cBy.get(Object.keys(DET_GRP).find(k => DET_GRP[k] === p.id)) : p.code ? [...D.cBy.values()].find(c => c.code === String(p.code)) : null;
     const rep = (DET().reports || []).find(r => r.profile === p.id);
     const ts = x.tender_stats; const ci = x.company_info;
-    V().innerHTML = crumbs(['მთავარი', '#/'], ['ანგარიშები', '#/reports'], [p.name]) + `<h1 class="pg">${esc(p.name)}</h1><p class="lead">${esc(({ group: 'ჯგუფი', company: 'კომპანია', brand: 'ბრენდი' })[p.kind] || '')}${p.name_en ? ' · ' + esc(p.name_en) : ''}${p.code ? ' · კოდი ' + esc(p.code) : ''}${p.group ? ' · ' + esc(p.group) : ''} · Detective, ${esc(p.date || '')} ${mk('proposed')}</p>
+    V().innerHTML = crumbs(['კომპანიები', '#/companies'], ['ანგარიშები', '#/reports'], [p.name]) + `<h1 class="pg">${esc(p.name)}</h1><p class="lead">${esc(({ group: 'ჯგუფი', company: 'კომპანია', brand: 'ბრენდი' })[p.kind] || '')}${p.name_en ? ' · ' + esc(p.name_en) : ''}${p.code ? ' · კოდი ' + esc(p.code) : ''}${p.group ? ' · ' + esc(p.group) : ''} · Detective, ${esc(p.date || '')} ${mk('proposed')}</p>
     <div class="chips">${ent ? `<a class="chip" href="#/company/${encodeURIComponent(ent.key)}">ტენდერები და ბაზარი საიტზე →</a>` : ''}${rep ? `<a class="chip" href="#/report/${encodeURIComponent(rep.id)}">სრული ანგარიში →</a>` : ''}${p.kind === 'brand' ? `<a class="chip" href="#/brand/${encodeURIComponent(brandKey(p.name))}">ბრენდის გვერდი →</a>` : ''}</div>
     ${p.summary ? `<div class="glass panel"><p class="sentence">${esc(SUM(p))}</p>${(p.brands || []).length > 1 ? `<div class="chips tight">${p.brands.map(b => `<a class="chip" href="#/brand/${encodeURIComponent(brandKey(b))}">${esc(b)}</a>`).join('')}</div>` : ''}</div>` : ''}
     ${ts ? `<div class="kpis"><div class="glass kpi"><div class="v">${N(ts.bids)}</div><div class="l">მონაწილეობა</div><div class="s">2025–2026, Detective-ის არეალი</div></div><div class="glass kpi"><div class="v">${N(ts.wins)}</div><div class="l">მოგება</div></div><div class="glass kpi"><div class="v">${M(ts.contract_sum_gel)}</div><div class="l">ხელშეკრულებები</div></div>${ts.vs_gt && ts.vs_gt.tenders ? `<div class="glass kpi accent"><div class="v">${N(ts.vs_gt.tenders)}</div><div class="l">შეხვდა GT-ს</div><div class="s">მან მოიგო ${N(ts.vs_gt.it_won)}, GT-მ ${N(ts.vs_gt.gt_won)} · GT-ზე იაფი ${N(ts.vs_gt.offered_lower)}-ჯერ</div></div>` : ''}</div>` : ''}
@@ -1236,6 +1304,10 @@ async function start() {
   syncLang(); document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ui-lang]'); if (!b) return; LANG.set(b.dataset.uiLang); syncLang(); const y = window.scrollY; render(); setTimeout(() => window.scrollTo(0, y), 80); });
   if (localStorage.getItem('gta-present') === '1') { document.body.classList.add('present'); const pb = document.getElementById('presentBtn'); if (pb) pb.setAttribute('aria-pressed', 'true'); }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#presentBtn'); if (!b) return; const on = document.body.classList.toggle('present'); localStorage.setItem('gta-present', on ? '1' : '0'); b.setAttribute('aria-pressed', on); });
+  const atDoor = !sessionStorage.getItem('gta-in') && /^#?\/?$/.test(location.hash);
+  if (atDoor) ENTRY.open();
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#soundBtn'); if (!b) return; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#replayEntry'); if (!b) return; sessionStorage.removeItem('gta-in'); window.scrollTo(0, 0); ENTRY.open(); });
   await loadAll(); dataBar(); render(); $('#wlcount').textContent = WL.get().length || '';
   window.addEventListener('hashchange', render);
   document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#topsearch input').focus(); } });

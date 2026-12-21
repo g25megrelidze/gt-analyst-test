@@ -10,27 +10,22 @@
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
-
+<div class="bg canvas" aria-hidden="true"></div>
+<div id="entry" hidden></div>
 <div id="app">
   <header class="top">
-    <a href="#/" class="brand"><span class="logo-mark">GT</span><span>GT Analyst</span></a>
-    <nav id="nav">
-      <a href="#/tenders" data-sec="tenders">ტენდერები</a>
-      <a href="#/vehicles" data-sec="vehicles">ავტობაზარი</a>
-      <a href="#/companies" data-sec="companies">კომპანიები</a>
-      <a href="#/brands" data-sec="brands">ბრენდები</a>
-      <a href="#/imports" data-sec="imports">იმპორტი</a>
-      <a href="#/news" data-sec="news">სიახლეები</a>
-      <a href="#/reports" data-sec="reports">ანგარიშები</a>
-      <a href="#/watch" data-sec="watch" class="navstar">★ ჩემი სია <span id="wlcount"></span></a>
-    </nav>
+    <a href="#/" class="brand lamp" title="კაფეში დაბრუნება" aria-label="GT Analyst: კაფეში დაბრუნება"><span class="logo-mark"><svg class="lampico" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5h8M14 5v3h4V5M11 8h10l-1.5 3h-7zM13 11c-4 3-5 7-3 11h12c2-4 1-8-3-11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 14c-1.6 2-1.6 3.6 0 5 1.6-1.4 1.6-3 0-5z" fill="currentColor"/><path d="M9 22h14v3H9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span>GT Analyst</span></a>
     <form id="topsearch" class="topsearch"><input placeholder="ძიება   /"  title="ტენდერის ნომერი, კომპანია, ბრენდი, სიტყვა" aria-label="ძიება"></form>
-    <div class="langsw" role="group" aria-label="ტექსტის ენა: ტენდერების სათაურები, მიზეზები, პროფილები" title="ტენდერების სათაურები, დისკვალიფიკაციის მიზეზები და პროფილები: ქართულად ან ინგლისურ ორიგინალში"><button type="button" data-ui-lang="ka" aria-pressed="true" lang="ka">ქართ</button><button type="button" data-ui-lang="en" aria-pressed="false" lang="en">EN</button></div>
+    <div class="hicons">
+      <a href="#/watch" class="iconbtn" title="ჩემი სია" aria-label="ჩემი სია"><span aria-hidden="true">★</span><span id="wlcount"></span></a>
+      <button type="button" id="soundBtn" class="iconbtn" aria-pressed="false" title="კაფის ხმა: ხალხის ჩურჩული და ჩაის კოვზი (მალე, ახლა ჩუმადაა)" aria-label="კაფის ხმა"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path class="off" d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="1.5"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <div class="langsw" role="group" aria-label="ტექსტის ენა: ტენდერების სათაურები, მიზეზები, პროფილები" title="ტენდერების სათაურები, დისკვალიფიკაციის მიზეზები და პროფილები: ქართულად ან ინგლისურ ორიგინალში"><button type="button" data-ui-lang="ka" aria-pressed="true" lang="ka">ქართ</button><button type="button" data-ui-lang="en" aria-pressed="false" lang="en">EN</button></div>
+    </div>
   </header>
   <div id="databar" class="databar"></div>
   <main id="view"></main>
-  <footer class="foot">GT Analyst · სატესტო ვერსია · ყოველ ბლოკს აქვს წყარო, თარიღი და ნიშანი: <span class="mk confirmed">დადასტურებული</span> <span class="mk proposed">შემოთავაზებული</span> <span class="mk weak">სუსტი</span> · <a href="#/glossary">ლექსიკონი</a> · <a href="#/sources">წყაროები</a> · <a href="#/limits">რისი ცოდნა არ შეგვიძლია</a> · <a href="#/today">დღის მიმოხილვა</a> · <button type="button" id="presentBtn" class="linkbtn" aria-pressed="false" title="მალავს ნიშნებს ცალკეულ რიცხვებზე, ტოვებს ერთს ბლოკზე">პრეზენტაციის რეჟიმი</button></footer>
+  <footer class="foot">GT Analyst · სატესტო ვერსია · ყოველ ბლოკს აქვს წყარო, თარიღი და ნიშანი: <span class="mk confirmed">დადასტურებული</span> <span class="mk proposed">შემოთავაზებული</span> <span class="mk weak">სუსტი</span> · <a href="#/overview">მიმოხილვა</a> · <a href="#/reports">ანგარიშები</a> · <a href="#/brands">ბრენდები</a> · <a href="#/glossary">ლექსიკონი</a> · <a href="#/sources">წყაროები</a> · <a href="#/limits">რისი ცოდნა არ შეგვიძლია</a> · <a href="#/today">დღის მიმოხილვა</a> · <button type="button" id="presentBtn" class="linkbtn" aria-pressed="false" title="მალავს ნიშნებს ცალკეულ რიცხვებზე, ტოვებს ერთს ბლოკზე">პრეზენტაციის რეჟიმი</button> · <button type="button" id="replayEntry" class="linkbtn">შესასვლელი თავიდან</button></footer>
+  <nav id="nav" class="dock" aria-label="სამუშაო სივრცეები"><a href="#/tenders" data-sec="tenders" title="ტენდერები"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 11h7 M9 14h7 M9 17h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span class="tl">ტენდერები</span><span class="ts">ტენდერები</span></a><a href="#/vehicles" data-sec="vehicles" title="ავტობაზარი"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4z M4 16v2h3v-2 M17 16v2h3v-2 M4 12h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="14" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg></span><span class="tl">ავტობაზარი</span><span class="ts">ავტო</span></a><a href="#/companies" data-sec="companies" title="კომპანიები"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l6-3v16 M10 21V3l10 4v14 M3 21h18 M13 9h4 M13 12h4 M13 15h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span class="tl">კომპანიები</span><span class="ts">კომპანიები</span></a><a href="#/imports" data-sec="imports" title="იმპორტი"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6z M6 15V9h12v6 M9 9V5h6v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span class="tl">იმპორტი</span><span class="ts">იმპორტი</span></a><a href="#/news" data-sec="news" title="სიახლეები"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 8h7 M7 11h7 M7 14h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span class="tl">სიახლეები</span><span class="ts">სიახლეები</span></a></nav>
 </div>
 <script src="/app.js"></script>
 </body>
