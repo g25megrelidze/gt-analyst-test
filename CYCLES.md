@@ -487,3 +487,11 @@ Gio's ask, for the line-by-line session with Andro: mark and comment on the site
 - ყველას კოპირება collects every note with page and section as text to paste into chat; Excel (CSV) download too.
 - Pins are attached to the element under them (a path in the page plus a position inside it), so they stay in place when scrolling, resizing or on the phone layout.
 - Notes are kept in this browser only (for now); a separate file, review.js, so nothing else on the site changed.
+
+## Scrolling and the stage sheet (21 Dec 2026)
+
+Gio: the scrollbars looked and worked badly, and the database square should be the stage sheet from the Monday prep.
+- Scrolling, site-wide: thin dark GT-teal scrollbars that widen on hover (no white tracks, Firefox too); tables no longer scroll inside their own box: the page scrolls and a copy of the header follows at the top; date and tender number (first column on other tables) stay on the left when a table scrolls sideways, which fixes the cut-off date; soft fades on the side where more is hidden; Shift + wheel and mouse drag scroll sideways; a back-to-top button on long pages.
+- Library: tighter columns and a "სვეტები" button to hide or show columns (category hidden by default, choice kept in this browser).
+- Database info: the stage sheet is the main view: 15 categories (▸ opens their types) × 2024 Q1 to 2026 Q4, yearly and grand totals, each cell the tender count coloured teal (all read in full), ochre (some only partly), red (some not read yet), a white dot for tenders added on 19 Dec. Tapping a cell shows the split with links to those tenders in the library. The day-by-day calendar stays as a second view.
+- Review mode: its bar now sits above the tabs instead of over the content, and it no longer shows when review mode is off.

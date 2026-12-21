@@ -618,6 +618,9 @@ function hubMap(params) {
 }
 
 const TSUB = {};
+const LIBCOLS = [['buyer', 'შემსყიდველი', 4], ['cat', 'კატეგორია', 5], ['est', 'სავარაუდო', 6], ['winner', 'გამარჯვებული', 7], ['win', 'მოგებული ფასი', 8], ['gt', 'GT', 9], ['bidders', 'მონაწილე', 10], ['disc', 'ფასდაკლება', 11], ['link', 'პორტალის ბმული', 12]];
+const LC = { get: () => { try { const v = JSON.parse(localStorage.getItem('gta-libcols')); return Array.isArray(v) ? v : ['cat']; } catch (e) { return ['cat']; } }, set: a => localStorage.setItem('gta-libcols', JSON.stringify(a)),
+  apply: () => { let st = document.getElementById('libcolstyle'); if (!st) { st = document.createElement('style'); st.id = 'libcolstyle'; document.head.appendChild(st); } st.textContent = LC.get().map(k => { const c = LIBCOLS.find(x => x[0] === k); return c ? `table.lib2 th:nth-child(${c[2]}),table.lib2 td:nth-child(${c[2]}){display:none}` : ''; }).join(''); } };
 TSUB.library = params => {
   const f = { ...params }; const base = '/tenders/library'; let sortK = f.sort || 'ann', dir = f.dir === 'asc' ? 1 : -1, page = 0; const PS = 100;
   V().innerHTML = crumbs(['მთავარი', '#/'], ['ტენდერები', '#/tenders'], ['ბიბლიოთეკა']) + `<h1 class="pg">ტენდერების ბიბლიოთეკა</h1><p class="lead">ყველა ტენდერი ერთ სტრიქონად. ძიება ნომრით, დასახელებით, შემსყიდველით და გამარჯვებულით. ფილტრები მისამართში ინახება: ბმული შეგიძლიათ კოლეგას გაუგზავნოთ.</p>
@@ -1511,11 +1514,14 @@ TSUB.library = params => {
   if (f.view) { const v = VIEWS.find(x => x[0] === f.view); if (v) { const o = typeof v[2] === 'function' ? v[2]() : v[2]; Object.assign(f, o); } }
   V().innerHTML = tcrumbs(['სრული ბიბლიოთეკა']) + backbar() + `<h1 class="pg">სრული ბიბლიოთეკა</h1>
   <div class="views" role="group" aria-label="შენახული ხედები">${VIEWS.map(([k, l]) => `<button data-view="${k}" aria-pressed="${(f.view || 'all') === k}">${esc(l)}</button>`).join('')}${UV.get().map((u, i) => `<button data-uview="${i}" class="uview">${esc(u.n)}<span class="x" data-del="${i}" aria-label="წაშლა" title="წაშლა">✕</span></button>`).join('')}<button class="vsave" id="vsave" title="მიმდინარე ფილტრების შენახვა ამ ბრაუზერში">+ ხედის შენახვა</button></div>
-  <div class="fpill glass" id="fpill"><input id="lsearch" type="search" placeholder="ძიება ან ბრძანება: წელი:2025 კატ:ტრაქტ GT:წააგო >1მლნ" value="${esc(f.s || '')}" aria-label="ძიება ბიბლიოთეკაში">${qh('ჩაწერე სიტყვა, ნომერი ან კომპანია. ბრძანებები: წელი:2025 · კატ:ნარჩენ · შემსყ:მერია · GT:მოიგო / წააგო / არა · >1მლნ. Enter ბრძანებას ფილტრად აქცევს.')}<select id="pcat" aria-label="კატეგორია"><option value="">ყველა კატეგორია</option>${D.cats.map(c => `<option${c === f.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><select id="pyear" aria-label="წელი"><option value="">ყველა წელი</option>${D.years.map(y => `<option${y === f.year ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select><button class="btn small" id="pmore" aria-expanded="false">მეტი ფილტრი</button><button class="btn small" id="xcsv">Excel</button></div>
+  <div class="fpill glass" id="fpill"><input id="lsearch" type="search" placeholder="ძიება ან ბრძანება: წელი:2025 კატ:ტრაქტ GT:წააგო >1მლნ" value="${esc(f.s || '')}" aria-label="ძიება ბიბლიოთეკაში">${qh('ჩაწერე სიტყვა, ნომერი ან კომპანია. ბრძანებები: წელი:2025 · კატ:ნარჩენ · შემსყ:მერია · GT:მოიგო / წააგო / არა · >1მლნ. Enter ბრძანებას ფილტრად აქცევს.')}<select id="pcat" aria-label="კატეგორია"><option value="">ყველა კატეგორია</option>${D.cats.map(c => `<option${c === f.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><select id="pyear" aria-label="წელი"><option value="">ყველა წელი</option>${D.years.map(y => `<option${y === f.year ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select><button class="btn small" id="pmore" aria-expanded="false">მეტი ფილტრი</button><span class="lcolw"><button class="btn small" id="lcols" aria-expanded="false" aria-controls="lcolbox">სვეტები</button><div id="lcolbox" class="glass lcolbox" hidden>${LIBCOLS.map(([k, l]) => `<label><input type="checkbox" data-lc="${k}"${LC.get().includes(k) ? '' : ' checked'}> ${esc(l)}</label>`).join('')}</div></span><button class="btn small" id="xcsv">Excel</button></div>
   <div id="pmorebox" hidden>${filterBar(f, true)}</div>
   ${(() => { const ks = FKEYS.filter(k => !['cat', 'year', 's', 'cmd'].includes(k) && params[k]); return ks.length ? `<div class="fchips lchips">${ks.map(k => `<a class="fchip" href="${link(base, Object.fromEntries(Object.entries(params).filter(([a]) => a !== k && !(k === 'pn' && a === 'psz'))))}" title="მოხსნა">${esc(FLABEL[k] || k)}: ${esc(k === 'pn' ? pmName(f[k]) : k === 'psz' ? sizeLbl(f[k]) : (k === 'my' || k === 'nw' || k === 'canc') ? 'კი' : k === 'read' ? (READ_L[f[k]] || f[k]) : (k === 'gtbid' || k === 'gtwon') ? (f[k] === 'false' ? 'არა' : 'კი') : f[k])} ✕</a>`).join('')}<a class="fchip clr" href="${link(base, params.view ? { view: params.view } : {})}">ყველას მოხსნა</a></div>` : ''; })()}
   <div id="lib"></div>`;
-  markSq('library');
+  markSq('library'); LC.apply();
+  $('#lcols').onclick = e => { const bx = $('#lcolbox'); bx.hidden = !bx.hidden; e.currentTarget.setAttribute('aria-expanded', String(!bx.hidden)); };
+  V().querySelectorAll('[data-lc]').forEach(c => c.onchange = () => { const h = LIBCOLS.map(x => x[0]).filter(k => !V().querySelector(`[data-lc="${k}"]`).checked); LC.set(h); LC.apply(); });
+  if (!LC.doc) { LC.doc = 1; document.addEventListener('click', e => { const bx = $('#lcolbox'); if (bx && !bx.hidden && !(e.target.closest && e.target.closest('.lcolw'))) { bx.hidden = true; const b = $('#lcols'); if (b) b.setAttribute('aria-expanded', 'false'); } }); }
   const syncPill = () => { $('#pcat').value = f.cat || ''; $('#pyear').value = f.year || ''; };
   const draw = () => {
     let rows = applyFilters(D.T, f);
@@ -1612,14 +1618,58 @@ TSUB.research = params => {
 };
 
 /* ---- 6. database info: day-by-day reading sheet in Pirosmani colours ---- */
+/* ---- 6. database info: the stage sheet (category × quarter, coloured by how much we read) ---- */
+const STAGE_UNTYPED = 'ტიპი განუსაზღვრელია';
 TSUB.database = params => {
+  if (params.view === 'days') return databaseDays(params);
+  const rows = (Array.isArray(D.stage_sheet) ? D.stage_sheet : (D.stage_sheet && D.stage_sheet.rows) || []);
+  if (!rows.length) return databaseDays(params);
+  const tKey = r => r.type === 'not typed' ? STAGE_UNTYPED : r.type;
+  const now = new Date(); const curQ = now.getFullYear() * 10 + Math.ceil((now.getMonth() + 1) / 3);
+  const years = [...new Set(rows.map(r => +r.year))].sort();
+  const cols = []; years.forEach(y => ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => { if (y * 10 + +q[1] <= curQ) cols.push([String(y), q]); }));
+  const z = () => ({ t: 0, w: 0, p: 0, n: 0, e: 0 });
+  const addTo = (a, r) => { a.t += r.count_total; a.w += r.count_whole; a.p += r.count_part; a.n += r.count_not; a.e += r.count_new; };
+  const cats = new Map();
+  rows.forEach(r => { if (!cats.has(r.category)) cats.set(r.category, { name: r.category, en: r.category_name, types: new Map(), cell: new Map(), all: z() }); const c = cats.get(r.category); const k = String(r.year) + r.quarter;
+    if (!c.cell.has(k)) c.cell.set(k, z()); addTo(c.cell.get(k), r); addTo(c.all, r);
+    const tk = tKey(r); if (!c.types.has(tk)) c.types.set(tk, { name: tk, cell: new Map(), all: z() }); const ty = c.types.get(tk); if (!ty.cell.has(k)) ty.cell.set(k, z()); addTo(ty.cell.get(k), r); addTo(ty.all, r); });
+  const C = [...cats.values()].sort((a, b) => b.all.t - a.all.t);
+  const colTot = new Map(); const grand = z(); rows.forEach(r => { const k = String(r.year) + r.quarter; if (!colTot.has(k)) colTot.set(k, z()); addTo(colTot.get(k), r); addTo(grand, r); });
+  const yearOfMap = (m, y) => { const a = z(); ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => { const v = m.get(y + q); if (v) { a.t += v.t; a.w += v.w; a.p += v.p; a.n += v.n; a.e += v.e; } }); return a; };
+  const cls = a => !a || !a.t ? 's-none' : (a.n + a.e) > 0 ? 's-not' : a.p > 0 ? 's-part' : 's-whole';
+  const tipOf = a => a && a.t ? `სრულად ${a.w} · ნაწილობრივ ${a.p} · წაუკითხავი ${a.n}${a.e ? ' · ახალი ' + a.e : ''}` : 'ტენდერი არ არის';
+  const cell = (a, q, tag = 'td', extra = '') => `<${tag} class="sc ${cls(a)}${extra}"${a && a.t ? ` tabindex="0" role="button" data-q='${esc(JSON.stringify(q))}' aria-label="${esc(tipOf(a))}"` : ''}>${a && a.t ? N(a.t) + (a.e ? '<i class="snew" aria-hidden="true"></i>' : '') : ''}</${tag}>`;
+  const open = new Set((params.open || '').split('|').filter(Boolean));
+  const rowHtml = (label, m, all, q, sub, k) => `<tr class="${sub ? 'srow-t' : 'srow-c'}"><th scope="row" class="sname">${sub ? '' : `<button class="sexp" data-cat="${esc(k)}" aria-expanded="${open.has(k)}" aria-label="ტიპების ჩვენება">${open.has(k) ? '▾' : '▸'}</button>`}<span>${esc(label)}</span></th>${years.map(y => cols.filter(c => c[0] === String(y)).map(([yy, qq]) => cell(m.get(yy + qq), { ...q, year: yy, q: qq })).join('') + cell(yearOfMap(m, String(y)), { ...q, year: String(y) }, 'td', ' sy')).join('')}${cell(all, q, 'td', ' sg')}</tr>`;
+  const head = `<thead><tr><th class="sname" rowspan="2">კატეგორია / ტიპი</th>${years.map(y => `<th colspan="${cols.filter(c => c[0] === String(y)).length + 1}" class="syh">${y}</th>`).join('')}<th rowspan="2" class="sg">სულ</th></tr><tr>${years.map(y => cols.filter(c => c[0] === String(y)).map(c => `<th>${c[1]}</th>`).join('') + '<th class="sy">წელი</th>').join('')}</tr></thead>`;
+  const body = C.map(c => rowHtml(c.name, c.cell, c.all, { cat: c.name }, false, c.name) + (open.has(c.name) ? [...c.types.values()].sort((a, b) => b.all.t - a.all.t).map(ty => rowHtml(ty.name, ty.cell, ty.all, { cat: c.name, type: ty.name }, true)).join('') : '')).join('');
+  const foot = `<tfoot>${rowHtml('სულ', colTot, grand, {}, true)}</tfoot>`;
+  V().innerHTML = tcrumbs(['ინფორმაცია ბაზაზე']) + backbar() + `<h1 class="pg">ინფორმაცია ბაზაზე</h1>
+  <section class="glass panel">${qh('თითო სტრიქონი კატეგორიაა (▸ გახსნის ტიპებს), თითო სვეტი კვარტალი. უჯრაში ტენდერების რაოდენობაა, ფერი აჩვენებს რამდენი წავიკითხეთ. დააჭირე უჯრას დეტალებისთვის და ბიბლიოთეკის ბმულისთვის.')}
+   <div class="phd"><h3>რა წავიკითხეთ: კატეგორია × კვარტალი</h3><div class="seg" role="group" aria-label="ხედი"><a class="btn small" aria-pressed="true" href="${link('/tenders/database')}">ცხრილი</a><a class="btn small" href="${link('/tenders/database', { view: 'days' })}">დღე-დღე</a></div></div>
+   <div class="kpis four"><div class="kpi"><div class="v">${N(grand.t)}</div><div class="l">${tipx('ტენდერები ჩვენს 14 კატეგორიასა და კონტეინერებში, 2024 წლიდან. წყარო: ლეპტოპის ბიბლიოთეკის ექსპორტი, ' + esc((D.manifest || {}).export_date || ''), 'ტენდერი არეალში')}</div></div><div class="kpi"><div class="v">${share(grand.w, grand.t)}</div><div class="l">${tipk('read', 'სრულად წაკითხული')}</div></div><div class="kpi"><div class="v">${N(grand.p)}</div><div class="l">${tipk('read', 'ნაწილობრივ')}</div></div><div class="kpi"><div class="v">${N(grand.n + grand.e)}</div><div class="l">${tipx('ჯერ წაუკითხავი, მათ შორის ' + grand.e + ' ახალი, რომლებიც 19 დეკემბერს დაემატა.', 'წაუკითხავი')}</div></div></div>
+   <div class="sheetwrap stagewrap"><table class="stage">${head}<tbody>${body}</tbody>${foot}</table></div>
+   <div class="legend slegend"><span><i class="s-whole"></i>ყველა სრულად წაკითხული</span><span><i class="s-part"></i>ზოგი ნაწილობრივ</span><span><i class="s-not"></i>ზოგი წაუკითხავი</span><span><i class="snew"></i>ახალი, დაემატა 19 დეკ.</span><span><i class="s-none"></i>ტენდერი არ არის</span></div>
+   <div id="sday" class="dday" aria-live="polite"></div></section>
+  <h2>წყაროები და საზღვრები</h2><div class="tiles quiet"><a class="glass tile" href="#/sources"><div class="t">წყაროები</div><div class="d">საიდან მოდის თითოეული ფაილი და როდის განახლდა</div></a><a class="glass tile" href="#/limits"><div class="t">რისი ცოდნა არ შეგვიძლია</div><div class="d">რა არ ჩანს მონაცემებში და რატომ</div></a><a class="glass tile" href="#/glossary"><div class="t">ლექსიკონი</div><div class="d">ტერმინები და ნიშნები</div></a></div>`;
+  markSq('database');
+  V().querySelectorAll('.sexp').forEach(b => b.onclick = () => { const k = b.dataset.cat; open.has(k) ? open.delete(k) : open.add(k); const y = scrollY; location.hash = link('/tenders/database', open.size ? { open: [...open].join('|') } : {}); setTimeout(() => scrollTo(0, y), 60); });
+  const show = el => { V().querySelectorAll('.sc.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); const q = JSON.parse(el.dataset.q);
+    const L = applyFilters(D.T, q); const c = k => L.filter(t => t.read === k).length; const lbl = [q.cat || 'ყველა კატეგორია', q.type, q.year, q.q].filter(Boolean).join(' · ');
+    const lk = extra => link('/tenders/library', { ...q, ...extra });
+    $('#sday').innerHTML = `<b>${esc(lbl)}</b>: ${N(L.length)} ტენდერი · <a href="${lk({ read: 'whole' })}">სრულად ${N(c('whole'))}</a> · <a href="${lk({ read: 'part' })}">ნაწილობრივ ${N(c('part'))}</a> · <a href="${lk({ read: 'not' })}">წაუკითხავი ${N(c('not'))}</a>${c('new') ? ` · <a href="${lk({ read: 'new' })}">ახალი ${N(c('new'))}</a>` : ''} · <a href="${lk({})}">ყველა ბიბლიოთეკაში →</a>`; };
+  V().querySelectorAll('.sc[data-q]').forEach(el => { el.onclick = () => show(el); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(el); } }; });
+};
+
+const databaseDays = params => {
   const byDay = new Map(); D.T.forEach(t => { const d = String(t.ann).slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(t); });
   const first = D.years[0] + '-01-01', last = TODAY();
   const months = []; for (let d = new Date(first + 'T00:00:00Z'); d.toISOString().slice(0, 10) <= last; d.setUTCMonth(d.getUTCMonth() + 1)) months.push(d.toISOString().slice(0, 7));
   const col = L => { if (!L || !L.length) return 'c-none'; const w = L.filter(t => t.read === 'whole').length, p = L.filter(t => t.read === 'part').length; if (w === L.length) return 'c-whole'; if (w + p === L.length) return 'c-part'; return 'c-not'; };
   const tot = { whole: 0, part: 0, not: 0, new: 0 }; D.T.forEach(t => tot[t.read] = (tot[t.read] || 0) + 1);
   V().innerHTML = tcrumbs(['ინფორმაცია ბაზაზე']) + backbar() + `<h1 class="pg">ინფორმაცია ბაზაზე</h1>
-  <section class="glass panel">${qh('თითო უჯრა ერთი დღეა. ფერი აჩვენებს, რა წავიკითხეთ იმ დღეს გამოცხადებული ტენდერებიდან ჩვენს 14 კატეგორიასა და კონტეინერებში. დააჭირე დღეს დეტალებისთვის.')}<h3>რა წავიკითხეთ, დღე-დღე</h3>
+  <section class="glass panel"><div class="seg dswitch" role="group" aria-label="ხედი"><a class="btn small" href="${link('/tenders/database')}">ცხრილი</a><a class="btn small" aria-pressed="true" href="${link('/tenders/database', { view: 'days' })}">დღე-დღე</a></div>${qh('თითო უჯრა ერთი დღეა. ფერი აჩვენებს, რა წავიკითხეთ იმ დღეს გამოცხადებული ტენდერებიდან ჩვენს 14 კატეგორიასა და კონტეინერებში. დააჭირე დღეს დეტალებისთვის.')}<h3>რა წავიკითხეთ, დღე-დღე</h3>
    <div class="kpis three"><div class="kpi"><div class="v">${N(D.T.length)}</div><div class="l">${tipx('ტენდერები ჩვენს 14 კატეგორიასა და კონტეინერებში, 2024 წლიდან. წყარო: ლეპტოპის ბიბლიოთეკის ექსპორტი, ' + esc((D.manifest || {}).export_date || ''), 'ტენდერი არეალში')}</div></div><div class="kpi"><div class="v">${share(tot.whole, D.T.length)}</div><div class="l">${tipk('read', 'სრულად წაკითხული')}</div></div><div class="kpi"><div class="v">${N(tot.part)}</div><div class="l">${tipk('read', 'ნაწილობრივ')}</div></div></div>
    <div class="dsheet" role="grid" aria-label="დღიური წაკითხვა"><div class="dsh"><span></span>${Array.from({ length: 31 }, (_, i) => `<span>${i + 1}</span>`).join('')}</div>${months.map(m => { const [y, mo] = m.split('-'); const days = new Date(Date.UTC(+y, +mo, 0)).getUTCDate(); return `<div class="dsr" role="row"><span class="dsm">${MONTHS[+mo - 1].slice(0, 3)} ${y.slice(2)}</span>${Array.from({ length: 31 }, (_, i) => { if (i >= days) return '<span class="dc c-out"></span>'; const d = `${m}-${String(i + 1).padStart(2, '0')}`; if (d > last) return '<span class="dc c-out"></span>'; const L = byDay.get(d); return `<button class="dc ${col(L)}" data-d="${d}" aria-label="${d}: ${L ? L.length : 0} ტენდერი" role="gridcell"></button>`; }).join('')}</div>`; }).join('')}</div>
    <div class="legend dlegend"><span><i class="c-whole"></i>ყველა სრულად წაკითხული</span><span><i class="c-part"></i>ყველა წაკითხული, ზოგი ნაწილობრივ</span><span><i class="c-not"></i>ზოგი ჯერ წაუკითხავი</span><span><i class="c-none"></i>ამ დღეს არეალში ტენდერი არ ჩანს</span></div>
