@@ -472,3 +472,30 @@ body.cafe main{padding:0;max-width:none}
 .entry-pill .go:focus-visible,.entry-pill .lg:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
 .pinmsg{text-align:center}
 html{scroll-padding-bottom:110px;scroll-padding-top:80px}
+/* Front-door intro (code, no video): dark start, brush strokes paint the canvas, badge fades in, pill rises.
+   To swap in a video later: put it in .intro-film and skip the .paint mask. */
+#entry .bg.canvas.paint{
+  -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent),linear-gradient(270deg,#000 88%,transparent),linear-gradient(90deg,#000 88%,transparent),linear-gradient(270deg,#000 88%,transparent),linear-gradient(90deg,#000 88%,transparent),linear-gradient(90deg,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,#000 88%,transparent),linear-gradient(270deg,#000 88%,transparent),linear-gradient(90deg,#000 88%,transparent),linear-gradient(270deg,#000 88%,transparent),linear-gradient(90deg,#000 88%,transparent),linear-gradient(90deg,#000 88%,transparent);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0 0,100% 20%,0 40%,100% 60%,0 80%,0 100%;mask-position:0 0,100% 20%,0 40%,100% 60%,0 80%,0 100%;
+  -webkit-mask-size:0 0;mask-size:0 0;
+  animation:paintIn 1.5s cubic-bezier(.55,.05,.35,1) .45s forwards}
+@keyframes paintIn{
+  0%{-webkit-mask-size:0% 24%,0% 24%,0% 24%,0% 24%,0% 24%,0% 24%;mask-size:0% 24%,0% 24%,0% 24%,0% 24%,0% 24%,0% 24%}
+  30%{-webkit-mask-size:70% 24%,20% 24%,0% 24%,0% 24%,0% 24%,0% 24%;mask-size:70% 24%,20% 24%,0% 24%,0% 24%,0% 24%,0% 24%}
+  55%{-webkit-mask-size:115% 24%,80% 24%,55% 24%,15% 24%,0% 24%,0% 24%;mask-size:115% 24%,80% 24%,55% 24%,15% 24%,0% 24%,0% 24%}
+  80%{-webkit-mask-size:115% 24%,115% 24%,115% 24%,80% 24%,60% 24%,25% 24%;mask-size:115% 24%,115% 24%,115% 24%,80% 24%,60% 24%,25% 24%}
+  100%{-webkit-mask-size:115% 24%,115% 24%,115% 24%,115% 24%,115% 24%,115% 24%;mask-size:115% 24%,115% 24%,115% 24%,115% 24%,115% 24%,115% 24%}}
+#entry .intro-glow{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 45% 35% at 50% 46%,rgba(120,92,48,.30),transparent 70%);opacity:0}
+#entry.intro .intro-glow{animation:glowIn .9s ease 1.75s forwards}
+@keyframes glowIn{to{opacity:1}}
+#entry.intro .stage{animation:none}
+#entry.intro .badge-ph{opacity:0;animation:badgeIn .7s ease 2.0s forwards}
+@keyframes badgeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#entry.intro .entry-pill{opacity:0;transform:translateY(16px);animation:pillUp .6s cubic-bezier(.2,.7,.2,1) 2.45s forwards}
+@keyframes pillUp{to{opacity:1;transform:none}}
+#entry.intro-done .bg.canvas.paint,#entry.intro-done .intro-glow,#entry.intro-done .badge-ph,#entry.intro-done .entry-pill{animation:none!important;opacity:1!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+@media (prefers-reduced-motion:reduce){#entry .bg.canvas.paint,#entry .intro-glow,#entry.intro .badge-ph,#entry.intro .entry-pill{animation:none!important;opacity:1!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}}
+
+#entry{background:#000}
