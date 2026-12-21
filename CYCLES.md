@@ -495,3 +495,13 @@ Gio: the scrollbars looked and worked badly, and the database square should be t
 - Library: tighter columns and a "სვეტები" button to hide or show columns (category hidden by default, choice kept in this browser).
 - Database info: the stage sheet is the main view: 15 categories (▸ opens their types) × 2024 Q1 to 2026 Q4, yearly and grand totals, each cell the tender count coloured teal (all read in full), ochre (some only partly), red (some not read yet), a white dot for tenders added on 19 Dec. Tapping a cell shows the split with links to those tenders in the library. The day-by-day calendar stays as a second view.
 - Review mode: its bar now sits above the tabs instead of over the content, and it no longer shows when review mode is off.
+
+## Gio's 18 review notes + notebook export 2 + plain look (21 Dec 2026, ~22:00 UTC)
+- Total War windows site-wide: hover tip sticks, "უფრო ღრმად ↗" opens a draggable, resizable, stackable window; counts open tender lines in a window with extend one / extend all; Esc closes the top one. ? help on every block and many column heads.
+- Similar tenders: two sides (roll-up search + my tender card / list with announce, deadline, status, winner, expandable rows), compare up to 5, stricter matching (same product family).
+- Product map: brand carousels opening into models (model = tender window); consolidated tenders placed in several nodes as references; NAT240000635 moved to fire water tenders 4 m³; GT catalogue (124 products, 29 brands, each marked confirmed / proposed / weak).
+- Database: unread and partly-read counts inside coloured cells; day-by-day view removed; new "all categories 2017–2026" sheet (92,668 tenders, 228 categories) with the 2024/2025 coverage warning.
+- Tender texts: "what was asked" (items, terms, other terms, buyer's own text with cut marks) and complaints, loaded per tender only when its page or window opens.
+- Research: real publish and end dates, titles per signal. Imports: months and partner countries per heading; 8716 fixed (was counted twice).
+- My day removed; library "extend all" visible; companies tab as squares; news rebuilt as cards with why it matters to GT.
+- Plain look: Pirosmani art switched off (PLAIN flag in app.js), dark black-grey, GT Group logo entry with GEO/ENG + Start, plain PIN box, plain start page with the 5 areas.
