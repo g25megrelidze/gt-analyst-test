@@ -477,3 +477,13 @@ Data checks: product tree, library and category cards reconcile (circle 1 checks
 Walk-throughs: sales, tender specialist, management, data roles; entry and café flow; computer and phone; Georgian and EN.
 
 Fixed: accessibility on the product carousel, size chips (now marked as the current one), GT fit dots, rival dots and "new" dots (announced as images with their meaning), saved views (pressed buttons instead of tabs). Accessibility check on the 11 tender pages: 4 rules broken on 14 kinds of element → 0.
+
+## Review mode (21 Dec 2026)
+
+Gio's ask, for the line-by-line session with Andro: mark and comment on the site with the mouse.
+- Pen button at the bottom right, or the C key, turns review mode on and off; Esc closes a note, then the list, then review mode. While it's on, links and buttons don't fire, so any spot can be marked.
+- Click a spot: a numbered pin with a note box. Drag a box: an area tagged დატოვე / შეცვალე / ამოიღე, with a note. Right-click (long press on the phone): 👍 ❌ ? or a note, without typing.
+- Notes list: every note on every page, grouped by page with its section, a click jumps to the page and opens the note, each can be marked done; "who is writing" field.
+- ყველას კოპირება collects every note with page and section as text to paste into chat; Excel (CSV) download too.
+- Pins are attached to the element under them (a path in the page plus a position inside it), so they stay in place when scrolling, resizing or on the phone layout.
+- Notes are kept in this browser only (for now); a separate file, review.js, so nothing else on the site changed.
