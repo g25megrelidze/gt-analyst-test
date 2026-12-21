@@ -414,3 +414,52 @@ Gio's ask: rebuild the test site around the new front door and café from his de
 - Reports: no tab. Tender reports stay inside Tenders; the GT and Tegeta reports, Detective profiles and brands now sit in a panel at the top of Companies (their pages highlight the Companies tab). The old home gateway is kept at #/overview, linked from the footer, together with reports and brands links.
 - Header: lamp, search, ★ my list, sound button placeholder (off by default, toggles only the icon), ქართ / EN.
 - Front-door intro (21 Dec, Gio's ask): the screen starts black, six wide brush bands sweep in from alternating sides and paint the canvas, the warm centre glows up, the lamp badge fades in (about 2 s) and the GEO | ENG pill with შესვლა rises last (about 3 s). Any tap or key skips to the end; reduced-motion shows the end state. All in CSS, ready to be swapped for a Higgsfield video.
+
+## Tenders tab rebuild and product map (21 Dec 2026)
+
+Gio's two grill stages, built straight through on his "Execute".
+
+- Tenders front: "ჩემი დღე" with four glass blocks (new in my line since the last visit, or the last 7 days on a first visit; deadlines in 7 days; ★ my list with tenders and watched research; open research signals). Each block opens the right square already filtered. Below: six squares in Gio's order.
+- Similar tenders: number / words / "what we sell" input, cards or compare table, show opponents, 10 then more, likely winning price range behind a button, Excel and a one-page print. Each card has the rival dot and the GT fit dot.
+- Library: saved views (my line, GT lost, GT didn't bid, this month, over 1M ₾, cancelled and re-run, plus own views in this browser), floating filter pill, command search, visible chips for every active filter with "remove all".
+- Reports: four charts with chip filters, PNG and Excel each. Market research: no expected dates, only the year the research opened; watch star; watched research also on ★ my list. Database info: day sheet in Pirosmani colours.
+- Product map: 1,679 tenders sorted by title into a 150-node tree (family, type, size) by Claude, 242 marked unsure. Carousel of the 15 categories with line icons; grey "…" for groups GT doesn't sell (names only); an amber card with the unsure count opens a review list for Gio and Andro (Excel too). Each node: summary by year, quarterly line, GT's products from GT's own offers (or a "coming soon" mark), rivals' products from offers, GT against its most frequent rival, buttons for CPV, tenders, buyers, winners and prices, GT win share, research, and tenders without a GT offer. Tender pages show their place in the tree and the GT fit dot; brand pages link to their place in the tree.
+
+## Circle 1 (21 Dec 2026)
+
+Assessment:
+- Structure: the six squares and the map hang together, but tenders the portal misfiled into our categories (insurance, laboratory goods, food, roadworks: 148 of 1,679) still counted in market size and in similar-tender matches.
+- Functionality: the tenders page took 4.5 s to open, because the research signals compared every buyer name with every tender each time.
+- Design: on the phone the similar-tenders input panel, the library pill and the report charts were a little wider than the screen; the compare table stretched the page on the computer.
+- Logic: "new since last visit" showed 0 on a first visit; library filters that live under "more" were invisible once set.
+
+Data checks against the library: every tender placed in the tree; every node's count equals its own tenders plus its children's; GT's bid and win flags match GT's offers exactly (209 bids, 0 mismatches); no implausible sizes; category cards plus misfiled tenders equal the library count for every category; discount skips the 63 contracts above the estimate.
+
+Walk-throughs: sales, tender specialist, management and data roles on computer (1366) and phone (390) across 18 pages; no script errors.
+
+Fixed and upgraded:
+- Research signals indexed once: tenders page 4,457 ms → 13 ms; product map first open 1,876 ms → 98 ms.
+- Misfiled tenders are marked, left out of market size, top buyers, price pages and similar tenders, and explained with a banner on their page.
+- First visit counts the last 7 days; visible chips for every active library filter; overflow fixed on phone and in the compare view.
+- GT Motors' name was cut off in the portal export (trailing "~"); cleaned on display.
+
+Before / after: 4 overflow warnings at 390 and 1 at 1366 → 0; tenders page 4.5 s → instant.
+
+## Circle 2 (21 Dec 2026)
+
+Assessment:
+- Structure: the tender page, the page people open most, had no ? help on any block, and the company names in its offers table had no tip.
+- Functionality: similar tenders matched on the old rough product type; the new product tree and sizes were not used yet.
+- Design: the "quiet face" rule (terms, names and numbers explain themselves) held on the squares but not on the tender page, the database figures or the product summary.
+- Logic: a company's tip stayed locked after moving away (by design, as Gio asked: it closes on a tap elsewhere or Escape).
+
+Data checks: similar-tender results for an aerial platform, a sewer truck, "10 მ³ ნაგავმზიდი" and "1100 ლ კონტეინერი" all return the same product node first (20 of 20 top cards), with sizes close to the query; GT's products in each node come only from GT's own offers.
+
+Walk-throughs: same four roles, computer and phone, Georgian and the EN switch; no script errors, no overflow.
+
+Fixed and upgraded:
+- Tender page: ? on every block; tips on estimate, contract, bidders, category (with its CPV code), discount shown next to the contract; company tips (bids, wins, money, source) on the winner and on every bidder; rival dot next to each rival.
+- Database figures and the product summary now say where each number comes from.
+- Similar tenders use the product tree first: same product scores highest, a related product (same parent) next, with the size from the tree; free text finds its product node from the best word matches. The reason line names the product, for example "იგივე პროდუქტი: პლასტმასის ბორბლიანი კონტეინერი · დიდი (660–1100 ლ)".
+
+Before / after: tender page with 0 help marks and 1 tip → 6 help marks and 9 tips; similar tenders now say which product they match.

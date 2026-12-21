@@ -651,3 +651,11 @@ tr:hover .rowacts,tr:focus-within .rowacts{opacity:1}
 .clamp1{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:900px){.pmgrid{grid-template-columns:1fr}.pmside{position:static}.pnodes{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.pnodes{grid-template-columns:1fr}.pmn{float:none;display:block}}
+/* circle 1: overflow fixes */
+.simgrid>*,.rgrid>*,.pmgrid>*{min-width:0}
+.simwork input,.simwork textarea{box-sizing:border-box;max-width:100%}
+.simbar{flex-wrap:wrap}
+.fpill select{max-width:100%;min-width:0}
+@media (max-width:640px){.fpill select{flex:1 1 40%}}
+.rchart{min-width:0;overflow:hidden}
+.opp{overflow-x:auto}.opp table.mini{min-width:100%}
