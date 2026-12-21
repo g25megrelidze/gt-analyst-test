@@ -516,3 +516,14 @@ Found and changed:
 - Catalogue product types in Georgian. Window front-class renamed (it clashed with the header style and squeezed window headers).
 - Phone: my-tender card on Similar folds so the list is in view.
 - Private persons: price lines carry "private person" only (no names, no codes); company codes dropped from site files.
+
+## Painted entrance + deep circle 2 (21 Dec 2026, ~23:00 UTC)
+Entrance (Gio, design channel: "when everything is ready we will put all of it on site"):
+- The painted speakeasy entrance from the design package is now the way in: lamp logo + GEO/ENG + Start, the building, zoom to the door, the hatch and PIN, the bar with 40 guests and their cards, five tabs that roll the painting up over the real work area.
+- Changes against the package: the site's own PIN check (salted hash, never the package's test PIN; the test PIN line is gone), review notes button/panel and marks removed, GEO/ENG is the site's own language setting both ways, the tabs open #/tenders, #/vehicles, #/companies, #/imports, #/news and the painting rolls up over them, a "ბარი" button in the header lowers the painting again (shown once the PIN has been passed in this session).
+- Deep links and returns in the same session skip the entrance; its files load only when it is shown; pictures and videos load scene by scene (house during the logo, door during the house, bar during the door), so the site's data starts first (checked: data finished in about 0.35 s locally with the entrance up).
+- Media stays hot-linked on the design storage (Higgsfield), as in the package. Switch: ENTRANCE = false in app.js brings back the plain GT logo entry; PLAIN stays on for the work areas.
+Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
+- 2017–2023 history page (#/tenders/history), buyer and company 2017–2023 panels, buyer legal form and city, brand models by registrations, tender page USD/EUR at the announce date and contract lines with amendments, research items inside each signal. All 2017–2023 figures marked as portal facts not read by us and kept out of 2024–2026 totals.
+- Database "all categories": English category names hidden in Georgian mode (shown in ENG).
+- Checked: no personal names or contacts in the new files (plates and VINs in contract amendments redacted).

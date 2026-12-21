@@ -950,3 +950,7 @@ body.plain .glass{background:rgba(255,255,255,.035)}
 .tlt em.t2{display:block;font-style:normal;font-size:11px;color:#f2c46b}
 .simrow:has(em.t2){opacity:.85}
 @media (max-width:700px){.mycard.folded{max-height:210px;overflow:hidden;position:relative}.mycard.folded .mcfold{position:absolute;left:12px;bottom:10px}.mycard.folded::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,#17191a 70%);pointer-events:none}.mcfold{position:relative;z-index:1;margin-top:8px}}
+.oldt tr[data-old]:hover{background:rgba(255,255,255,.03)}
+.histlink{margin:-4px 0 10px}
+.barbtn span{font-size:12.5px}
+@media (max-width:640px){.barbtn span{display:none}}
