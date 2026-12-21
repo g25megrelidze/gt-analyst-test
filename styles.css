@@ -800,3 +800,4 @@ table.lib2 td.tcell{min-width:220px;max-width:340px}
 /* review bar sits beside the pen, out of the content's way */
 @media (min-width:701px){#rv-bar{top:auto;bottom:86px;max-width:min(900px,calc(100vw - 140px))}}
 #rv-ui [hidden],.lcolbox[hidden]{display:none!important}
+.seg .btn.on{background:rgba(2,83,76,.65);border-color:var(--cream2,#efe4c8);color:#fff}
