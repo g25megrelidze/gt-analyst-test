@@ -32,7 +32,7 @@ const FACTS = {
 };
 
 /* ---------- Data loading ---------- */
-const FILES = ['manifest','tenders','offers','stage_sheet','contracts','plans_research','companies','police_summary','geostat_summary','news','cross_check','news_gt','detective','product_map','gt_catalogue'];
+const FILES = ['manifest','tenders','offers','stage_sheet','contracts','plans_research','companies','police_summary','geostat_summary','news','cross_check','news_gt','detective','product_map','gt_catalogue','disc_fix'];
 const D = { has: {}, sample: false };
 async function getJSON(name) {
   for (const ext of ['.json', '.json.gz']) {
@@ -1318,7 +1318,7 @@ const TIPS = {
   cpv: 'CPV: ევროპული შესყიდვების ლექსიკონის კოდი. პორტალი ყოველ ტენდერს ერთ ან რამდენიმე CPV კოდს ანიჭებს, ჩვენი 14 კატეგორია ამ კოდებით არის შერჩეული.',
   est: 'სავარაუდო ღირებულება: თანხა, რომელიც შემსყიდველმა ტენდერის გამოცხადებისას მიუთითა. შეთავაზება მასზე მეტი ვერ იქნება.',
   con: 'ხელშეკრულების ღირებულება: რაც ხელშეკრულებაში ჩაიწერა, როგორც ახლა დგას პორტალზე.',
-  disc: 'ფასდაკლება: რამდენით ნაკლებია მოგებული ფასი სავარაუდო ღირებულებაზე. (სავარაუდო − ხელშეკრულება) ÷ სავარაუდო.',
+  disc: 'ფასდაკლება: რამდენით ნაკლებია მოგებული ფასი სავარაუდო ღირებულებაზე. (სავარაუდო − ხელშეკრულება) ÷ სავარაუდო. როცა ტენდერი მანქანას და მომსახურებას ერთად ყიდულობს, ვადარებთ სრულ შეთავაზებას (მანქანა + მომსახურება) სავარაუდოსთან; თუ ორს ერთმანეთს ვერ ვადარებთ, ფასდაკლებას არ ვაჩვენებთ.',
   bidders: 'მონაწილეები: რამდენმა კომპანიამ წარადგინა შეთავაზება.',
   read: 'წაკითხვა: სრულად = ყველა მთავარი დოკუმენტი წაკითხულია; ნაწილობრივ = რომელიმე დოკუმენტი მოჭრილია ან სკანირებულია; წაუკითხავი = ჯერ არ წაგვიკითხავს.',
   research: 'ბაზრის კვლევა: შემსყიდველი ფასებს აგროვებს, სანამ ტენდერს გამოაცხადებს. ხშირად ეს მომავალი ტენდერის პირველი ნიშანია.',
@@ -1375,7 +1375,7 @@ Object.assign(FLABEL, { gtres: 'GT-ის შედეგი', mon: 'თვე',
 const _applyBase = applyFilters;
 const isCanc = t => /შეწყვ|ჩაშლ|cancel/i.test(t.status || '');
 const gtRes = t => t.gt_won ? 'won' : t.gt_bid ? (t.winner ? 'lost' : 'bid') : 'no';
-const discOf = t => (t.est && t.con && t.con <= t.est * 1.05) ? (t.est - t.con) / t.est : null;
+let discOf = t => (t.est && t.con && t.con <= t.est * 1.05) ? (t.est - t.con) / t.est : null;
 applyFilters = (rows, f) => {
   let L = _applyBase(rows, f); const today = TODAY();
   if (f.gtres) L = L.filter(t => f.gtres === 'lost' ? gtRes(t) === 'lost' : f.gtres === 'no' ? !t.gt_bid : gtRes(t) === f.gtres);
@@ -2080,8 +2080,11 @@ similarTo = (t, text) => {
   const seg = (id, n) => String(id || '').split('.').slice(0, n).join('.');
   const isPrt = /^PRT/.test(node); const fam2 = seg(node, 2), fam1 = seg(node, 1);
   const near = all.filter(x => x.pn && (seg(x.pn, 2) === fam2 || (x.pnx || []).some(y => seg(y, 2) === fam2)));
-  if (near.length >= 3) return near;
-  return all.filter(x => x.pn && (isPrt ? /^PRT/.test(x.pn) : !/^PRT/.test(x.pn)) && seg(x.pn, 1) === fam1).filter(x => x._s >= 45);
+  if (near.length >= 5) return near.map(x => (x._t2 = false, x));
+  const nearSet = new Set(near.map(x => x.no));
+  const wide = all.filter(x => !nearSet.has(x.no) && x.pn && (isPrt ? /^PRT/.test(x.pn) : !/^PRT/.test(x.pn)) && seg(x.pn, 1) === fam1 && x._s >= 30).slice(0, 12);
+  near.forEach(x => x._t2 = false); wide.forEach(x => x._t2 = true);
+  return near.concat(wide);
 };
 
 /* ---- similar tenders: search on the left, list on the right, compare up to 5 ---- */
@@ -2110,7 +2113,7 @@ TSUB.similar = params => {
   else if (f.q || f.w) $('#smine').innerHTML = `<article class="glass panel mycard"><div class="dim small">რას ვეძებთ</div><h3>${esc(f.q || f.w)}</h3></article>`;
   const sim = hasQ ? similarTo(target, [f.q, f.w].filter(Boolean).join(' ') || undefined) : [];
   const head = `<div class="tl tlhead" aria-hidden="true"><span class="tlx"></span><span class="tld">გამოცხადდა</span><span class="tln">ვადა</span><span class="tlt">დასახელება</span><span class="tlb">სტატუსი</span><span class="tle num">%</span><span class="tlw">გამარჯვებული</span><span></span></div>`;
-  const row = x => `<div class="tl simrow" data-no="${esc(x.no)}"><button type="button" class="tlh" aria-expanded="false"><span class="tlx" aria-hidden="true">▸</span><span class="tld">${esc(fdate(x.ann))}</span><span class="tln">${esc(fdate(x.dl)) || '—'}</span><span class="tlt">${esc(TT(x))}${x._why && x._why.length ? `<em class="dim small">${x._why.map(esc).join(', ')}</em>` : ''}</span><span class="tlb">${esc(x.status || '—')}</span><span class="tle num">${x._s}%</span><span class="tlw">${x.winner ? esc(x.winner) + (winPrice(x) ? ' · ' + M(winPrice(x)) : '') : '—'}</span>${resPill(x)}</button><label class="cmpk" title="შედარებაში დამატება"><input type="checkbox" data-cmp="${esc(x.no)}"${pick.has(x.no) ? ' checked' : ''}> შედარება</label><div class="tlbody" hidden></div></div>`;
+  const row = x => `<div class="tl simrow" data-no="${esc(x.no)}"><button type="button" class="tlh" aria-expanded="false"><span class="tlx" aria-hidden="true">▸</span><span class="tld">${esc(fdate(x.ann))}</span><span class="tln">${esc(fdate(x.dl)) || '—'}</span><span class="tlt">${x._t2 ? '<em class="t2">ნაკლებად მსგავსი: იგივე ოჯახი, სხვა ტიპი</em>' : ''}${esc(TT(x))}${x._why && x._why.length ? `<em class="dim small">${x._why.map(esc).join(', ')}</em>` : ''}</span><span class="tlb">${esc(x.status || '—')}</span><span class="tle num">${x._s}%</span><span class="tlw">${x.winner ? esc(x.winner) + (winPrice(x) ? ' · ' + M(winPrice(x)) : '') : '—'}</span>${resPill(x)}</button><label class="cmpk" title="შედარებაში დამატება"><input type="checkbox" data-cmp="${esc(x.no)}"${pick.has(x.no) ? ' checked' : ''}> შედარება</label><div class="tlbody" hidden></div></div>`;
   const draw = () => {
     $('#scount').textContent = hasQ ? `${N(sim.length)} მსგავსი ტენდერი` : 'აირჩიე ტენდერი ან აღწერე პროდუქტი';
     $('#slist').innerHTML = hasQ ? (sim.length ? `<div class="glass panel tls">${head}${sim.slice(0, shown).map(row).join('')}</div>${sim.length > shown ? `<button class="btn" id="smore">მეტის ჩვენება (${N(sim.length - shown)})</button>` : ''}` : '<div class="glass panel empty-state">მსგავსი ტენდერი ვერ მოიძებნა იმავე პროდუქტის ოჯახში.</div>') : `<div class="glass panel empty-state">მარცხნივ ჩაწერე ნომერი ან სიტყვა.</div>`;
@@ -2299,22 +2302,26 @@ const RQ_KA = { 'read in detail': 'Claude-მა დოკუმენტებ�
 const TERM_KA = { delivery_term: 'მიწოდების ვადა', delivery_place: 'მიწოდების ადგილი', warranty_required: 'გარანტია', payment_terms: 'გადახდა', contract_guarantee: 'ხელშეკრულების გარანტია', bid_guarantee: 'სატენდერო გარანტია', penalty_supply: 'ჯარიმა (მიწოდება)', penalty_service: 'ჯარიმა (მომსახურება)', how_judged: 'როგორ აფასებენ', advance: 'ავანსი', experience: 'გამოცდილება', origin: 'წარმოშობა' };
 const BT_KA = { object: 'შესყიდვის ობიექტი', description: 'აღწერა', delivery_term: 'მიწოდების ვადა', delivery_place: 'მიწოდების ადგილი', warranty: 'გარანტია', technical_specification: 'ტექნიკური სპეციფიკაცია' };
 const CT_KA = { technical: 'ტექნიკური', other: 'სხვა', documents: 'დოკუმენტები', guarantee: 'გარანტია', experience: 'გამოცდილება' };
+const KA = () => LANG.get() !== 'en';
+const MT = '<span class="mk ph mtmark" title="Claude-ის ჩანაწერი ინგლისურად იყო; ქართულად მანქანურად ითარგმნა. ზუსტი სიტყვები: EN ღილაკი ან შემსყიდველის ტექსტი.">მანქანური თარგმანი</span>';
 const txAsked = (x, o = {}) => {
   if (!x) return `<div class="dim small">ამ ტენდერის ტექსტი ექსპორტში არ არის.</div>`;
+  const ka = KA(); const tr = (en, k) => ka && k ? k : en;
   const cut = new Set(x.buyer_text_cut || []);
-  const items = (x.items || []).length ? `<h5>რა ყიდულობენ</h5><div class="tablewrap" tabindex="0"><table class="data small"><thead><tr><th>პოზიცია</th><th class="num">რაოდ.</th><th>ახალი / წელი</th><th>მოთხოვნები</th></tr></thead><tbody>${x.items.map(i => `<tr><td><b>${esc(i.item || '')}</b>${i.kind ? `<div class="dim small">${esc(i.kind)}</div>` : ''}${i.brand_named || i.model_named ? `<div class="small">დასახელებული: ${esc([i.brand_named, i.model_named].filter(Boolean).join(' '))}</div>` : ''}</td><td class="num">${i.quantity != null ? N(i.quantity) : '—'} ${esc(i.unit || '')}</td><td class="small">${esc([i.new_or_used, i.year_or_newer ? i.year_or_newer + '+' : ''].filter(Boolean).join(', '))}</td><td class="small">${(i.specs || []).length ? `<ul class="tspec">${i.specs.slice(0, o.short ? 6 : 99).map(s => `<li>${esc(s)}</li>`).join('')}</ul>${o.short && i.specs.length > 6 ? `<span class="dim">+${i.specs.length - 6}</span>` : ''}` : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
-  const tk = Object.entries(x.terms || {}).filter(([, v]) => v);
-  const terms = tk.length ? `<h5>პირობები</h5><dl class="tkv tkv2">${tk.map(([k, v]) => `<dt>${esc(TERM_KA[k] || k.replace(/_/g, ' '))}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
-  const other = (x.other_terms || []).length ? `<h5>სხვა მოთხოვნები (${N(x.other_terms.length)})</h5><ul class="tspec">${x.other_terms.slice(0, o.short ? 5 : 99).map(s => `<li>${esc(s)}</li>`).join('')}</ul>${o.short && x.other_terms.length > 5 ? `<span class="dim small">+${x.other_terms.length - 5} ტენდერის გვერდზე</span>` : ''}` : '';
+  const items = (x.items || []).length ? `<h5>რა ყიდულობენ</h5><div class="tablewrap" tabindex="0"><table class="data small"><thead><tr><th>პოზიცია</th><th class="num">რაოდ.</th><th>ახალი / წელი</th><th>მოთხოვნები</th></tr></thead><tbody>${x.items.map(i => `<tr><td><b>${esc(i.item || '')}</b>${i.kind ? `<div class="dim small">${esc(tr(i.kind, i.kind_ka))}</div>` : ''}${i.brand_named || i.model_named ? `<div class="small">დასახელებული: ${esc([i.brand_named, i.model_named].filter(Boolean).join(' '))}</div>` : ''}</td><td class="num">${i.quantity != null ? N(i.quantity) : '—'} ${esc(i.unit || '')}</td><td class="small">${esc([tr(i.new_or_used, i.new_or_used_ka), i.year_or_newer ? i.year_or_newer + '+' : ''].filter(Boolean).join(', '))}</td><td class="small">${(i.specs || []).length ? `<ul class="tspec">${(ka && i.specs_ka ? i.specs_ka : i.specs).slice(0, o.short ? 6 : 99).map(s => `<li>${esc(s)}</li>`).join('')}</ul>${o.short && i.specs.length > 6 ? `<span class="dim">+${i.specs.length - 6}</span>` : ''}` : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const tk = Object.entries(x.terms || {}).filter(([, v]) => v).map(([k, v]) => [k, tr(v, (x.terms_ka || {})[k])]);
+  const terms = tk.length ? `<h5>პირობები ${ka && x.terms_ka && Object.keys(x.terms_ka).length ? MT : ''}</h5><dl class="tkv tkv2">${tk.map(([k, v]) => `<dt>${esc(TERM_KA[k] || k.replace(/_/g, ' '))}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
+  const OT = ka && x.other_terms_ka && x.other_terms_ka.length ? x.other_terms_ka : (x.other_terms || []);
+  const other = OT.length ? `<h5>სხვა მოთხოვნები (${N(OT.length)})</h5><ul class="tspec">${OT.slice(0, o.short ? 5 : 99).map(s => `<li>${esc(s)}</li>`).join('')}</ul>${o.short && OT.length > 5 ? `<span class="dim small">+${OT.length - 5} ტენდერის გვერდზე</span>` : ''}` : '';
   const bt = Object.entries(x.buyer_text || {}).filter(([, v]) => v && String(v).trim());
   const btH = bt.length && !o.short ? `<h5>შემსყიდველის ტექსტი ${qh('შემსყიდველის საკუთარი სიტყვები, ტენდერის დოკუმენტაციიდან და სპეციფიკაციის ფაილებიდან. პროგრამით გადმოწერილი, მკითხველს არ გადაუმოწმებია. ✂ ნიშნავს, რომ ტექსტი მოჭრილია და სრული ვერსია პორტალზეა.')}</h5><p class="dim small">პროგრამით გადმოწერილი, გადაუმოწმებელი.${cut.size ? ` ${N(cut.size)} ნაწილი მოჭრილია (✂), სრული ტექსტი პორტალზეა.` : ''}</p>${bt.map(([k, v]) => `<details class="btxt"><summary>${esc(BT_KA[k] || k)}${cut.has(k) ? ' <span class="mk ph">✂ მოჭრილია</span>' : ''}</summary><div class="btbody">${esc(v)}</div></details>`).join('')}` : '';
-  return `<div class="txhead"><span class="pill">${esc(RQ_KA[x.request_status] || x.request_status || '')}</span></div>${x.request_summary ? `<p class="sentence">${esc(x.request_summary)} <span class="dim small">(Claude-ის ჩანაწერი, ინგლისურად)</span></p>` : ''}${items}${terms}${other}${btH}`;
+  return `<div class="txhead"><span class="pill">${esc(RQ_KA[x.request_status] || x.request_status || '')}</span></div>${x.request_summary ? `<p class="sentence">${esc(tr(x.request_summary, x.request_summary_ka))} ${ka && x.request_summary_ka ? MT : '<span class="dim small">(Claude-ის ჩანაწერი)</span>'}</p>` : ''}${items}${terms}${other}${btH}`;
 };
 const txComplaints = x => {
   if (!x) return '';
   const L = x.complaints || [];
   const st = x.complaints_status === 'found' ? '' : x.complaints_status === 'only about another tender' ? '<p class="small">ჩანაწერები მხოლოდ სხვა ტენდერის საჩივარს ახსენებს.</p>' : '<p class="small dim">ჩვენს ფაილებში საჩივარი არ ჩანს. ეს არ ნიშნავს, რომ საჩივარი არ ყოფილა: დავების საბჭოს ყველა გადაწყვეტილება ჯერ არ გვაქვს.</p>';
-  return st + (L.length ? `<div class="tablewrap" tabindex="0"><table class="data small"><thead><tr><th>თარიღი</th><th>ნომერი</th><th>ვინ არის ჩანაწერში</th><th>თემა</th><th>რა მოხდა</th></tr></thead><tbody>${L.map(c => `<tr><td>${esc(fdate(c.date) || '—')}</td><td>${esc(c.complaint_no || '—')}${c.about && c.about !== 'this tender' ? `<div class="dim">${esc(c.about.replace('earlier tender', 'წინა ტენდერი').replace('other tender', 'სხვა ტენდერი'))}</div>` : ''}</td><td>${c.company_named ? (c.company_named === 'private person' ? 'ფიზიკური პირი' : companyLinkByName(c.company_named)) : '—'}</td><td>${esc(CT_KA[c.topic] || '—')}</td><td>${esc(c.what || '')}${c.protocol ? ` <span class="dim">(${esc(c.protocol)})</span>` : ''}${c.source && c.source !== 'read by Claude' ? `<div class="mk ph">${c.source.startsWith('found by') ? 'ნაპოვნია ტექსტის ძიებით, Claude-ს ჯერ არ წაუკითხავს' : 'მკითხველის შენიშვნა, ზუსტი არ არის'}</div>` : ''}</td></tr>`).join('')}</tbody></table></div><p class="dim small">„ვინ არის ჩანაწერში“: კომპანია, რომელსაც ჩანაწერი ასახელებს. ის ყოველთვის მომჩივანი არ არის. თარიღი შეიძლება იყოს საბჭოს გადაწყვეტილების ან კომისიის სხდომის დღე. „რა მოხდა“ Claude-ის ჩანაწერია, ინგლისურად.</p>` : '');
+  return st + (L.length ? `<div class="tablewrap" tabindex="0"><table class="data small"><thead><tr><th>თარიღი</th><th>ნომერი</th><th>ვინ არის ჩანაწერში</th><th>თემა</th><th>რა მოხდა</th></tr></thead><tbody>${L.map(c => `<tr><td>${esc(fdate(c.date) || '—')}</td><td>${esc(c.complaint_no || '—')}${c.about && c.about !== 'this tender' ? `<div class="dim">${esc(c.about.replace('earlier tender', 'წინა ტენდერი').replace('other tender', 'სხვა ტენდერი'))}</div>` : ''}</td><td>${c.company_named ? (c.company_named === 'private person' ? 'ფიზიკური პირი' : companyLinkByName(c.company_named)) : '—'}</td><td>${esc(CT_KA[c.topic] || '—')}</td><td>${esc(KA() && c.what_ka ? c.what_ka : (c.what || ''))}${c.protocol ? ` <span class="dim">(${esc(c.protocol)})</span>` : ''}${c.source && c.source !== 'read by Claude' ? `<div class="mk ph">${c.source.startsWith('found by') ? 'ნაპოვნია ტექსტის ძიებით, Claude-ს ჯერ არ წაუკითხავს' : 'მკითხველის შენიშვნა, ზუსტი არ არის'}</div>` : ''}</td></tr>`).join('')}</tbody></table></div><p class="dim small">„ვინ არის ჩანაწერში“: კომპანია, რომელსაც ჩანაწერი ასახელებს. ის ყოველთვის მომჩივანი არ არის. თარიღი შეიძლება იყოს საბჭოს გადაწყვეტილების ან კომისიის სხდომის დღე. „რა მოხდა“ Claude-ის ჩანაწერია${KA() ? ', მანქანურად თარგმნილი ქართულად (ორიგინალი: EN ღილაკი)' : ''}.</p>` : '');
 };
 const companyLinkByName = nm => { const c = (D.C || []).find(c => c.name === nm || KA_NAME(c.name) === nm); return c ? `<a href="#/company/${encodeURIComponent(c.key)}">${esc(nm)}</a>` : esc(nm); };
 // one window with the full reading of a tender
@@ -2390,7 +2397,7 @@ TSUB.database = params => {
 /* ---- GT brand catalogue in the product map ---- */
 const CMK = { confirmed: ['დადასტურებული', 'ok'], proposed: ['სავარაუდო', 'prop'], weak: ['სუსტი', 'weak'] };
 const catRows = node => { const R = (D.gt_catalogue && D.gt_catalogue.rows) || []; return node ? R.filter(r => r.n.some(n => n === node || n.startsWith(node + '.'))) : []; };
-const catRow = r => `<li class="catrow"><div><b>${esc(r.b)}</b> ${esc(r.m)} <span class="dim small">${r.lv === 'model' ? 'მოდელი' : r.lv === 'family' ? 'მოდელების ოჯახი' : 'ბრენდის ასორტიმენტი'}</span></div><div class="small dim">${esc(r.ty)}${r.sz ? ' · ' + esc(r.sz) : ''}${r.yr ? ' · ' + esc(r.yr) : ''}</div><div class="small">${r.unc ? '<span class="mk ph">დაუდასტურებელი: ყიდის თუ არა GT, ვამოწმებთ</span>' : `<span class="cmk cmk-${CMK[r.mk] ? CMK[r.mk][1] : 'weak'}" title="${esc(r.src)}">${esc(CMK[r.mk] ? CMK[r.mk][0] : r.mk)}</span>`}${r.note ? ` <span class="dim">${esc(r.note)}</span>` : ''}</div></li>`;
+const catRow = r => `<li class="catrow"><div><b>${esc(r.b)}</b> ${esc(r.m)} <span class="dim small">${r.lv === 'model' ? 'მოდელი' : r.lv === 'family' ? 'მოდელების ოჯახი' : 'ბრენდის ასორტიმენტი'}</span></div><div class="small dim">${esc(LANG.get() === 'en' ? r.ty : (r.ty_ka || r.ty))}${r.sz ? ' · ' + esc(r.sz) : ''}${r.yr ? ' · ' + esc(r.yr) : ''}</div><div class="small">${r.unc ? '<span class="mk ph">დაუდასტურებელი: ყიდის თუ არა GT, ვამოწმებთ</span>' : `<span class="cmk cmk-${CMK[r.mk] ? CMK[r.mk][1] : 'weak'}" title="${esc(r.src)}">${esc(CMK[r.mk] ? CMK[r.mk][0] : r.mk)}</span>`}${r.note ? ` <span class="dim">${esc(r.note)}</span>` : ''}</div></li>`;
 const _pmPanel5 = pmPanel;
 pmPanel = function (f, L) {
   let h = _pmPanel5(f, L); const R = catRows(f.node);
@@ -2447,6 +2454,36 @@ if (PLAIN) {
     const f = $('#stsearch'); f.onsubmit = e => { e.preventDefault(); const q = f.querySelector('input').value.trim(); if (!q) return; const t = D.byNo.get(q.toUpperCase()) || D.byNo.get(q); location.hash = t ? '#/tender/' + encodeURIComponent(t.no) : link('/search', { q }); };
   };
 }
+
+/* ---- price lines (circle 1): vehicle price apart from planned service; discount compares like with like ---- */
+const DFX = no => (D.disc_fix || {})[no];
+const _discOf7 = discOf;
+discOf = t => { const f = DFX(t.no); if (f && f.own) return f.d == null ? null : f.d; return _discOf7(t); };
+const vehPrice = t => { const f = DFX(t.no); return f ? (f.veh || null) : null; };
+const ownNote = t => { const f = DFX(t.no); if (!f || !f.own) return ''; return f.d == null ? 'ეს ტენდერი მანქანას და მის მომსახურებას ერთად ყიდულობს. სავარაუდო ღირებულება ორივეს მოიცავს, ხელშეკრულება კი ხშირად მხოლოდ მანქანისაა, ამიტომ ფასდაკლებას აქ არ ვაჩვენებთ: ორი ფასი ერთმანეთს ვერ შევადარეთ.' : `ეს ტენდერი მანქანას და მის მომსახურებას ერთად ყიდულობს. ფასდაკლება ითვლება გამარჯვებულის სრულ შეთავაზებაზე (მანქანა + მომსახურება = ${M(f.tot)}), რადგან სავარაუდო ღირებულებაც ორივეს მოიცავს. ხელშეკრულების თანხა მხოლოდ მანქანისაა.`; };
+const olNorm = s => String(s || '').toLowerCase().replace(/[\s'"„“~`.,()\-]|შპს|სს|ltd|llc/g, '');
+const olTable = (no, L, o = {}) => { if (!L || !L.length) return ''; const own = L.some(r => r[5] || r[6]);
+  const by = new Map(); L.forEach(r => { const k = r[0]; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const rows = [...by.entries()].sort((a, b) => (b[1].some(r => r[11]) - a[1].some(r => r[11]))).slice(0, o.max || 99);
+  return `<div class="tablewrap" tabindex="0"><table class="data small olt"><thead><tr><th>კომპანია</th><th>ბრენდი, მოდელი</th><th class="num">რაოდ.</th><th class="num">${tipx('ერთი მანქანის (ან ნივთის) ფასი, მომსახურების გარეშე, პრეტენდენტის ფასების ცხრილიდან.', 'ფასი ცალზე')}</th>${own ? `<th class="num">${tipx('დაგეგმილი მომსახურების ხარჯი ერთ მანქანაზე, საგარანტიო პერიოდში.', 'მომსახურება')}</th><th class="num">${tipx('მანქანა + მომსახურება (+ საწვავი, თუ ტენდერი ითხოვს), ერთ მანქანაზე. ამით აფასებს შემსყიდველი.', 'ფლობის ფასი')}</th>` : ''}<th class="num">სულ</th></tr></thead><tbody>${rows.map(([c, rs]) => rs.map((r, i) => `<tr${r[11] ? ' class="gtrow"' : ''}>${i === 0 ? `<td rowspan="${rs.length}">${c === 'private person' ? 'ფიზიკური პირი' : esc(KA_NAME(c))}${r[11] ? ' <span class="pill gt">გამარჯვებული</span>' : ''}</td>` : ''}<td>${esc([r[1], r[2]].filter(Boolean).join(' ') || r[10] || '—')}${r[9] ? `<div class="dim small">${esc(r[9])}</div>` : ''}</td><td class="num">${r[3] != null ? N(r[3]) : '—'}</td><td class="num">${r[4] ? M(r[4]) : '—'}</td>${own ? `<td class="num">${r[6] ? M(r[6]) : '—'}</td><td class="num">${r[5] ? M(r[5]) : '—'}</td>` : ''}<td class="num">${r[8] ? M(r[8]) : '—'}</td></tr>`).join('')).join('')}</tbody></table></div>${by.size > rows.length ? `<p class="dim small">+${N(by.size - rows.length)} კომპანია ტენდერის გვერდზე</p>` : ''}`; };
+// tender page: price lines panel
+const _tenderPage7 = PAGES.tender;
+PAGES.tender = parts => {
+  _tenderPage7(parts); const v = V(); const t = D.byNo.get(parts[1]); if (!t) return;
+  const note = ownNote(t); const facts = v.querySelector('.facts'); if (note && facts) facts.insertAdjacentHTML('afterend', `<p class="banner ph ownnote">${esc(note)}</p>`);
+  const anchor = v.querySelector('.txc') || [...v.querySelectorAll('.glass.panel')].find(p => (p.querySelector('h3') || {}).textContent === 'რა მოითხოვეს');
+  if (!anchor) return; anchor.insertAdjacentHTML('beforebegin', `<div class="glass panel olp">${qh('თითო პრეტენდენტის ფასების ცხრილი ხაზებად: რა ბრენდი და მოდელი, რამდენი, ერთეულის ფასი და, თუ ტენდერი მომსახურებასაც ყიდულობს, მომსახურება ცალკე. წყარო: შეთავაზებების დოკუმენტები, 2024–2026.')}<h3>ფასები ხაზებად</h3><div class="olbox dim">იტვირთება…</div></div>`);
+  lazy('offer_lines').then(OL => { const b = v.querySelector('.olbox'); if (!b) return; const L = OL && OL[t.no]; b.classList.remove('dim'); b.innerHTML = L ? olTable(t.no, L) : '<p class="dim small">ამ ტენდერის ფასების ხაზები ჯერ არ გვაქვს.</p>'; });
+};
+// windows and similar rows: vehicle price per unit next to the winner's price
+const _tFull7 = tFull; tFull = t => { let h = _tFull7(t); const vp = vehPrice(t), n = ownNote(t); if (vp || n) h = h.replace('<h5>შეთავაზებები</h5>', `${vp ? `<p class="small">გამარჯვებულის ფასი ცალზე, მომსახურების გარეშე: <b>${M(vp)}</b></p>` : ''}${n ? `<p class="dim small">${esc(n)}</p>` : ''}<h5>შეთავაზებები</h5>`); return h; };
+lazy('offer_lines');
+
+/* ---- circle 1: phone similar page — my tender card folds so the list is in view ---- */
+const _similar8 = TSUB.similar;
+TSUB.similar = params => { _similar8(params); if (innerWidth >= 700) return; const c = V().querySelector('#smine .mycard'); if (!c || c.dataset.fold) return; c.dataset.fold = 1; c.classList.add('folded');
+  c.insertAdjacentHTML('beforeend', '<button type="button" class="btn small mcfold" aria-expanded="false">სრულად ▾</button>');
+  c.querySelector('.mcfold').onclick = e => { const o = c.classList.toggle('folded'); e.currentTarget.textContent = o ? 'სრულად ▾' : 'აკეცვა ▴'; e.currentTarget.setAttribute('aria-expanded', String(!o)); }; };
 
 /* ---- imports: months and countries (note 17) ---- */
 const CTRY = { Russia: 'რუსეთი', Turkey: 'თურქეთი', China: 'ჩინეთი', Romania: 'რუმინეთი', Bulgaria: 'ბულგარეთი', Germany: 'გერმანია', Azerbaijan: 'აზერბაიჯანი', Turkmenistan: 'თურქმენეთი', Italy: 'იტალია', Greece: 'საბერძნეთი', Netherlands: 'ნიდერლანდები', Poland: 'პოლონეთი', Belgium: 'ბელგია', 'United Kingdom': 'გაერთიანებული სამეფო', Austria: 'ავსტრია', France: 'საფრანგეთი', Ukraine: 'უკრაინა', Belarus: 'ბელარუსი', Japan: 'იაპონია', 'Korea, Republic of': 'სამხრეთ კორეა', 'United Arab Emirates': 'არაბთა გაერთიანებული საამიროები', Cyprus: 'კვიპროსი', Spain: 'ესპანეთი', Kazakhstan: 'ყაზახეთი', 'United States': 'აშშ', India: 'ინდოეთი', Egypt: 'ეგვიპტე', 'Czech Republic': 'ჩეხეთი', Malta: 'მალტა', 'Hong Kong, SAR of China': 'ჰონკონგი', 'Lithuania (Lietuva)': 'ლიტვა', Armenia: 'სომხეთი', Iran: 'ირანი', Thailand: 'ტაილანდი', Switzerland: 'შვეიცარია', Sweden: 'შვედეთი', Uzbekistan: 'უზბეკეთი', Finland: 'ფინეთი', 'Taiwan, Province of China': 'ტაივანი', Israel: 'ისრაელი', Latvia: 'ლატვია', Serbia: 'სერბეთი', Hungary: 'უნგრეთი', Slovenia: 'სლოვენია', Denmark: 'დანია', Slovakia: 'სლოვაკეთი', Singapore: 'სინგაპური', 'Viet Nam': 'ვიეტნამი', Croatia: 'ხორვატია', Canada: 'კანადა', Kuwait: 'ქუვეითი', Moldova: 'მოლდოვა', Portugal: 'პორტუგალია', Estonia: 'ესტონეთი', Ireland: 'ირლანდია', Norway: 'ნორვეგია', Kyrgyzstan: 'ყირგიზეთი', Malaysia: 'მალაიზია', Indonesia: 'ინდონეზია', Mexico: 'მექსიკა', Australia: 'ავსტრალია', Pakistan: 'პაკისტანი', 'South Africa': 'სამხრეთ აფრიკა', Brazil: 'ბრაზილია', 'Saudi Arabia': 'საუდის არაბეთი', Luxembourg: 'ლუქსემბურგი' };

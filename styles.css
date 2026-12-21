@@ -944,3 +944,9 @@ body.plain .glass{background:rgba(255,255,255,.035)}
 .tl .tlh>.pill{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .sim3r .tl .tlh,.sim3r .tlhead{grid-template-columns:14px 74px 74px minmax(140px,1fr) 96px 44px 140px 118px}
 @media (max-width:900px){.sim3r .tl .tlh,.sim3r .tlhead{grid-template-columns:16px 76px 1fr auto}.sim3r .tl .tlh>.pill{display:none}}
+.ownnote{margin:8px 0;font-size:13px}
+.olt td{vertical-align:top}
+.mtmark{font-size:10.5px;margin-left:4px}
+.tlt em.t2{display:block;font-style:normal;font-size:11px;color:#f2c46b}
+.simrow:has(em.t2){opacity:.85}
+@media (max-width:700px){.mycard.folded{max-height:210px;overflow:hidden;position:relative}.mycard.folded .mcfold{position:absolute;left:12px;bottom:10px}.mycard.folded::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,#17191a 70%);pointer-events:none}.mcfold{position:relative;z-index:1;margin-top:8px}}

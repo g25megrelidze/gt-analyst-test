@@ -505,3 +505,14 @@ Gio: the scrollbars looked and worked badly, and the database square should be t
 - Research: real publish and end dates, titles per signal. Imports: months and partner countries per heading; 8716 fixed (was counted twice).
 - My day removed; library "extend all" visible; companies tab as squares; news rebuilt as cards with why it matters to GT.
 - Plain look: Pirosmani art switched off (PLAIN flag in app.js), dark black-grey, GT Group logo entry with GEO/ENG + Start, plain PIN box, plain start page with the 5 areas.
+
+## Deep circle 1 (21 Dec 2026, ~22:30 UTC)
+Assessed against the Total War way (quiet face, sticky tips, deeper windows, ? everywhere) and acted out four scenes: sales before a bid (search → similar → product map → tender page), tender specialist checking rivals (companies → board → company → h2h → brands), management before Monday (overview → reports → database all years → vehicles → imports → news → research), phone (same paths at 390 px).
+Found and changed:
+- Tender readings were in English on a Georgian-first site → 5,600 lines (summaries, terms, other terms, item kinds and specs, complaint notes) machine-translated to Georgian by checked batches (every id present, every number kept); marked "მანქანური თარგმანი", EN switch shows the original.
+- Discount was inflated on 447 vehicle+service tenders (estimate covers vehicle + service, contract often vehicle only; e.g. NAT240000182 showed 26.8%, real 1.4%) → discount now uses the winner's full offer (vehicle + service) from 6,180 price lines; where the two can't be matched (111 tenders) no discount is shown, with a note on the tender page.
+- Tender page: new "ფასები ხაზებად" panel (each bidder's brand, model, qty, unit price, service, ownership price, total). Windows show the winner's per-vehicle price.
+- Similar: when fewer than 5 close matches, a "less similar: same family, other type" group follows, clearly marked.
+- Catalogue product types in Georgian. Window front-class renamed (it clashed with the header style and squeezed window headers).
+- Phone: my-tender card on Similar folds so the list is in view.
+- Private persons: price lines carry "private person" only (no names, no codes); company codes dropped from site files.
