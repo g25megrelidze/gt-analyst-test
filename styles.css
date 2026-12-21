@@ -563,7 +563,7 @@ table.data.mini td,table.data.mini th{padding:5px 8px;font-size:12.5px}
 /* library */
 .views{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .views button{background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.views button[aria-selected="true"]{color:#fff;border-color:var(--cream2);background:rgba(2,83,76,.65)}
+.views button[aria-pressed="true"]{color:#fff;border-color:var(--cream2);background:rgba(2,83,76,.65)}
 .views .uview .x{margin-left:6px;opacity:.6}
 .views .vsave{border-style:dashed;color:var(--cream)}
 .vname{display:inline-flex;gap:6px}.vname input{width:140px;padding:5px 10px}
@@ -659,3 +659,4 @@ tr:hover .rowacts,tr:focus-within .rowacts{opacity:1}
 @media (max-width:640px){.fpill select{flex:1 1 40%}}
 .rchart{min-width:0;overflow:hidden}
 .opp{overflow-x:auto}.opp table.mini{min-width:100%}
+.pmtree .chipsel[aria-current]{background:var(--cream2,#efe4c8);color:#0b1a18}

@@ -463,3 +463,17 @@ Fixed and upgraded:
 - Similar tenders use the product tree first: same product scores highest, a related product (same parent) next, with the size from the tree; free text finds its product node from the best word matches. The reason line names the product, for example "იგივე პროდუქტი: პლასტმასის ბორბლიანი კონტეინერი · დიდი (660–1100 ლ)".
 
 Before / after: tender page with 0 help marks and 1 tip → 6 help marks and 9 tips; similar tenders now say which product they match.
+
+## Circle 3 (21 Dec 2026)
+
+Assessment:
+- Structure: the other four tabs (vehicle market, companies, imports, news), reports, brands, company and buyer pages, search, sources, limits and the old tender views all still open from the new shell; nothing orphaned.
+- Functionality: every page opens in under 0.1 s except "new and upcoming" (0.3 s) and the full pipeline (0.1 s).
+- Design: screen-reader checks on the new pages found product cards, size chips and the GT dots announced wrongly, and the saved-view row marked as tabs while it holds a save button.
+- Logic: no GT Zoho or Orisi numbers anywhere (they appear only in the line that says they are left out); the product file holds only tender numbers and tree positions; the PIN is still only a hash.
+
+Data checks: product tree, library and category cards reconcile (circle 1 checks re-run); GT's 209 bids and their wins match offers; similar-tender top cards stay on the same product.
+
+Walk-throughs: sales, tender specialist, management, data roles; entry and café flow; computer and phone; Georgian and EN.
+
+Fixed: accessibility on the product carousel, size chips (now marked as the current one), GT fit dots, rival dots and "new" dots (announced as images with their meaning), saved views (pressed buttons instead of tabs). Accessibility check on the 11 tender pages: 4 rules broken on 14 kinds of element → 0.
