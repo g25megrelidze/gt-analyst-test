@@ -527,3 +527,14 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - 2017–2023 history page (#/tenders/history), buyer and company 2017–2023 panels, buyer legal form and city, brand models by registrations, tender page USD/EUR at the announce date and contract lines with amendments, research items inside each signal. All 2017–2023 figures marked as portal facts not read by us and kept out of 2024–2026 totals.
 - Database "all categories": English category names hidden in Georgian mode (shown in ENG).
 - Checked: no personal names or contacts in the new files (plates and VINs in contract amendments redacted).
+
+## Gio's 9 review notes + glass entrance (22 Dec 2026)
+- Entrance: Pirosmani building, door and bar switched off (ENTRANCE = 'glass'; 'painted' and 'plain' still in the code). The hand-painted black canvas fades in, then the GT logo, then a liquid glass card with GEO/ENG and the 4-digit PIN (same PIN, hash check).
+- 1 What the tender asked for: shown open at the top of every tender card (similar page, windows, opened rows): summary, items with quantity and key specs, main terms; full text and complaints one click away.
+- 2 Catalogues: "ტენდერების კატალოგი" (models seen in tender offers, GT and rivals) and "ვებ-კატალოგი" (brand catalogues and sites, each row with its source) are separate blocks in the product panel.
+- 3 Companies: two tabs, tender reports (who wins, company list, buyers, head to head, 2017–2023) and other data reports (GT and Tegeta profiles, all Detective profiles, brands).
+- 4 Profiles redone: hero, key figures carousel, company tree (owner chain, lanes by status, share rings, click for the company's part of the report), finance infographics (paired bars per statement, revenue split by company), brands carousel, state sales timeline, disputes, key facts, open questions, sources, full text. Same design for GT, Tegeta and all 1,027 Detective profiles.
+- 5 Every data sheet: click a column head to sort, funnel button to filter (text contains or min–max), active filters shown as chips with a row count. Buyers list now shows all 356.
+- 6 "უფრო ღრმად" removed where it only opened the same text; kept as "კომპანიის ფანჯარა" where it opens a company window.
+- 7–8 The "data is fresh" line and the footer text are gone; their links, the data dates and the marks legend are in a ? menu in the header.
+- 9 New tenders square "შესყიდვების განახლებები": new tenders and market research on the product tree with icons and counts (7/30/90 days/year), updates (announced, deadline, contract signed, with current status), favourites (★ list with status updates, documents and a comment kept in the browser). Data stops at 19 Dec; the page says so.
