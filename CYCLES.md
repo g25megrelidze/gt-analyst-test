@@ -542,3 +542,10 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 ## Web catalogue from the web + finance fix (22 Dec 2026, ~11:15 UTC)
 - Web catalogue (data/web_catalogue.json, 187 rows, read 22 Dec 2026 from makers' and official dealers' sites): GT brands without a notebook catalogue (BMW, MINI, Jaguar, Land Rover, Suzuki, BMW Motorrad, BYD, Shacman, JMC, Astra, CRRC buses, New Holland Agriculture and Construction, Case CE, Manitou, Sumitomo, Sunward, Lonking, Corbins, Spedo, Agriway, Prinoth, Donaldson) plus winter-equipment models (Iveco, New Holland) and rival models where rivals bid (Aebi Schmidt, Pronar, Karba, MAN, JCB, Hidromek, Caterpillar, Foton, Sinotruk, BMC, Çınar, Otokar). Each row: model, type, size, up to 3 specs in Georgian, source link and mark (maker's site / dealer or other / weak). Brands with nothing usable are listed on the page with the reason (Castrol, Aral, Vatoil, AdBlue: no lubricant node; Sraml, Speidel, Willmes, Perdomini IOC: winery equipment; Dongfeng: no model list; Astra: no winter version). A Shacman snow-truck row from a Chinese vehicle database was left out.
 - Profiles: non-money rows (employees) shown as numbers, not lari (Europroduct 790 people).
+
+## Dec 22: Gio's 23 review notes (round 3)
+- Updates first tab; today / 3-day windows; red data date from manifest; research cards with start/deadline; status vs comment switches; list windows sized to content with estimate sums; windows grow from centre, nested step outward.
+- Products: two sections, horizontal tree left, info panel right; dealers per brand; plain labels on panel numbers. Research grouped by category and product.
+- Reports: layered filters, chart builder, CSV/JSON/PNG exports. Database: whole data 2017–2026 first, plain-words read shares, cleaner sheet, CPV/product carousel.
+- Vehicles: police data only, map first with filters and 5 chart styles, "?" per type. Companies: buyers + competitors tab, profiles tab, all-companies tab.
+- Imports reworked (customs only); news reworked (news only).
