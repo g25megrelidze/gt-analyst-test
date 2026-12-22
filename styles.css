@@ -1639,3 +1639,21 @@ button.chipsel:focus-visible{outline:2px solid #3fd0a8;outline-offset:2px}
 .br24src .mk{font-size:11px}
 .br24body > .panel{margin-top:14px}
 @media (max-width:600px){.xc24q{min-width:0;width:100%}.br24tabs button[role=tab]{flex:1 1 auto;text-align:center}}
+/* Dec 22 round 3c: column charts measured from zero in their own plot area, value label above the bar */
+.cchart .ccp{position:relative;flex:1 1 auto;min-height:0;margin-top:18px}
+.cchart .ccp .ccbar{position:absolute;left:0;right:0;bottom:0}
+.cchart .ccp .ccv{position:absolute;left:0;right:0;margin:0 0 3px;line-height:14px}
+.xc25n{color:var(--ink2);font-size:12px}
+.xc25w{margin-top:4px;font-size:12px;color:var(--ink2)}
+.xc25aside{margin-top:10px;color:var(--ink2)}
+.n23db{flex-shrink:0}
+/* status, winner and GT columns in tender lists wrap to two lines instead of being cut */
+.tl .tlh .tlb,.tl .tlh .tlw{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+.tl .tlh>.pill{white-space:normal;line-height:1.25;text-align:center;padding-top:3px;padding-bottom:3px}
+.sim3r .tl .tlh,.sim3r .tlhead{grid-template-columns:14px 74px 74px minmax(140px,1fr) 136px 40px 150px 112px}
+@media (max-width:900px){.sim3r .tl .tlh,.sim3r .tlhead{grid-template-columns:16px 76px 1fr auto}}
+.tl .tlh .tlb{overflow-wrap:anywhere}
+/* stacked vehicle columns: bar measured against the plot height only, labels fixed */
+.v22v{flex:none;height:16px;line-height:16px}
+.v22l{flex:none;height:16px;line-height:16px;margin-top:4px}
+.v22b{flex:none}

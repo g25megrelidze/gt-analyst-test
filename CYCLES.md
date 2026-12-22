@@ -553,3 +553,12 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 ## Dec 22: mismatch page + brand pages by source (Gio: "Execute")
 - New #/tenders/xcheck: state vs market cross-check (128 rows, 4 kinds), each row with its sources; linked from database and reports pages.
 - Brand pages (#/brand/X): three tabs, tenders / registrations (police.ge) / other sources (Detective profile, imports), each with a source line.
+
+## Dec 22: bug sweep before Gio's next review (round 3c)
+- Wins counted from each offer's own status. The old fallback "company name = tender winner" matched every "private person" bidder, so the products page showed TOYOTA 64 wins instead of 44 (also hit the tender page's winner label, the dealer tables and the compare window).
+- Brand pages: registrations tab no longer carries tender numbers; import group chosen from what the brand sold (product tree), left out with a reason where no tracked group fits (TOYOTA: passenger cars).
+- Column charts measured from zero against the plot area only (brand year charts, police years, vehicle stacks, news days); reports chart gets headroom so the top label isn't cut.
+- Comparison page: plain type names beside codes; 17 of 32 import-vs-registration rows set aside where customs codes cover more than the vehicle types.
+- Similar tenders and library rows: status, winner and GT columns wrap instead of cutting.
+- List windows close when the page changes.
+- Downloads checked against the screen; tender CSVs now carry the Georgian title, import CSVs Georgian headers and country names.
