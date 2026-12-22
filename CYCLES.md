@@ -582,3 +582,9 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - Geostat page shows the real table dates (25.11 and 07.12.2026).
 - Brand pages: "?" on the four KPI cards and on the registrations panel; product-map link goes to the brand's main group (TOYOTA -> passenger cars), not private sellers' used cars.
 - GT result wording: "GT-მა შეთავაზება შეიტანა, შედეგი ჯერ არ არის" when bidding closed or under evaluation.
+
+## Round 3f (Dec 22): collected-but-unread tenders shown in the database sheet, information only
+- Gio 13:44: "add them to sheet as info only please fast". Yearly totals from the notebook's count of saved pages: +216,332 (2017 28,906 ... 2024 25,424; 2025 0; 2026 62), ~309,000 in all.
+- Shown grey and separate: banner, a facts line with "?", "+N info" beside each year, a "+ collected, not read" row under the sheet total. Not in read %, market sizes, wins or charts.
+- Wording: the sheet has two parts; 35-39 categories refers to the reading sheet only; 2026 incomplete (~3,800 since late Nov outside GT categories not collected).
+- Ready for data/read_sheet_added.json (same format as read_all.json: cats + rows [ci,y,q,t,w,p,n]); until then a placeholder file. With the file, each category row gets "+N" marks and new codes appear as info-only rows.

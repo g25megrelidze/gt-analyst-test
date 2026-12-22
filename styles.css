@@ -1675,3 +1675,8 @@ button.chipsel:focus-visible{outline:2px solid #3fd0a8;outline-offset:2px}
 .xc25aside{margin:10px 0 0;color:var(--ink2);line-height:1.5}
 .ccu .sw.sw0{background:linear-gradient(180deg,#2fe0c8,#02534C);margin-left:0}
 .kpis .kpi{position:relative}.kpis .kpi>.qh{position:absolute;top:10px;right:10px;margin:0}
+.dbyx{color:var(--cream3,#9aa);font-size:12px;opacity:.8;margin-left:4px}
+.dbxm{display:block;font-size:11px;color:var(--cream3,#9aa);opacity:.75;font-weight:400}
+tr.dbxrow th,tr.dbxrow td.dbxc{background:transparent;color:var(--cream3,#9aa);font-size:12.5px;opacity:.85;text-align:right;padding:6px 8px;border-top:1px dashed rgba(255,255,255,.15)}
+tr.dbxrow th.dbn{text-align:left}
+li.dbx{opacity:.85}
