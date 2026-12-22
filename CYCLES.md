@@ -571,3 +571,7 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - Brand year chart legend gets the offers colour; cut texts end with … and keep the full text on hover; tender page: type from the product tree when untyped, dates as dd.mm.yyyy, "2023 ან უფრო ახალი", "რას ყიდულობენ"; companies header double arrow; imports note on unit counts.
 - Imports tab renamed "იმპორტი და ექსპორტი · საქსტატი" / "Import Export Geostat"; exports "not yet" notice under the title. Address stays #/imports.
 - Tender rows at ≤900 px become small cards (phone check postponed by Gio).
+
+## Round 3d-2 (Dec 22): two brand-page fixes found in the live check
+- GT price range on a brand page now uses only GT's own offers (TOYOTA showed a range under "0 GT offers").
+- "Where it lost and to whom" marks the brand itself as "same brand, other seller".
