@@ -32,7 +32,7 @@ const FACTS = {
 };
 
 /* ---------- Data loading ---------- */
-const FILES = ['manifest','tenders','offers','stage_sheet','contracts','plans_research','companies','police_summary','geostat_summary','news','cross_check','news_gt','detective','product_map','gt_catalogue','disc_fix'];
+const FILES = ['manifest','tenders','offers','stage_sheet','contracts','plans_research','companies','police_summary','geostat_summary','news','cross_check','news_gt','detective','product_map','gt_catalogue','disc_fix','web_catalogue'];
 const D = { has: {}, sample: false };
 async function getJSON(name) {
   for (const ext of ['.json', '.json.gz']) {
@@ -2792,6 +2792,7 @@ if (ENTRANCE === 'glass') {
   const bullets = body => body.split('\n').filter(l => /^\s*-\s+/.test(l)).map(l => l.replace(/^\s*-\s+/, '').trim()).filter(Boolean);
   const paras = body => body.split(/\n\s*\n/).map(p => p.trim()).filter(p => p && !/^[|#-]/.test(p) && !/^\*\*/.test(p));
   const sec = (S, re) => S.find(s => re.test(s.title));
+  const NONMONEY = l => /^(თანამშრომლები|employees|staff count|headcount|number of)/i.test(String(l).trim()) || /კოეფიციენტ|ratio|%|რაოდენობა|ცალი|units/i.test(String(l));
   const MKW = { 'დადასტურებული': 'confirmed', 'confirmed': 'confirmed', 'სავარაუდო': 'proposed', 'proposed': 'proposed', 'სუსტი': 'weak', 'weak': 'weak' };
   // "(სავარაუდო; R2)" → a small mark with its sources
   const rich = s => esc(String(s).replace(/\*\*/g, '')).replace(/\((დადასტურებული|სავარაუდო|სუსტი|confirmed|proposed|weak);\s*([^)]*)\)/g, (m, k, src) => `<span class="mk ${MKW[k]}" title="წყაროები: ${src}">${esc(k)}</span>`);
@@ -2821,9 +2822,10 @@ if (ENTRANCE === 'glass') {
   function finCards(S) {
     const cards = []; let split = [];
     S.forEach(s => { const t = tables(s.body)[0]; if (!t || t.head.length < 3 || !/^\d{4}$/.test(t.head[1])) return; const [ent, kind] = s.title.split(/:\s*/);
-      const rows = t.rows.filter(r => n0(r[1]) != null).slice(0, 7); if (!rows.length) return; const mx = Math.max(...rows.map(r => Math.max(Math.abs(n0(r[1]) || 0), Math.abs(n0(r[2]) || 0)))) || 1;
+      const rows = t.rows.filter(r => n0(r[1]) != null).slice(0, 7); if (!rows.length) return; const mx = Math.max(...rows.filter(r => !NONMONEY(r[0])).map(r => Math.max(Math.abs(n0(r[1]) || 0), Math.abs(n0(r[2]) || 0)))) || 1;
       const rev = rows.find(r => /^(შემოსავალი|Revenue)$/.test(r[0])); if (rev && !/კონსოლიდ|Consolid|ნახევარი|half|Balance|ბალანსი/i.test(s.title)) split.push({ l: ent, v: n0(rev[1]) * 1000, p: n0(rev[2]) * 1000 });
       cards.push(`<article class="dfin"><div class="dim small">${esc(kind || '')}</div><h4>${esc(ent)}</h4>${rows.map(r => { const a = n0(r[1]), b = n0(r[2]); const d = a != null && b ? (a - b) / Math.abs(b) * 100 : null;
+        if (NONMONEY(r[0])) return `<div class="frow nm"><div class="fl">${esc(r[0])}</div><div class="fb dim small">${/თანამშრომ|employ|staff|headcount/i.test(r[0]) ? 'ადამიანი, არა ფული' : 'რაოდენობა, არა ფული'}</div><div class="fv"><b>${N(a)}</b>${b != null ? ` <span class="dim small">${N(b)}</span>` : ''}</div></div>`;
         return `<div class="frow"><div class="fl">${esc(r[0])}</div><div class="fb"><span class="b25" style="width:${Math.abs(a) / mx * 100}%"></span>${b != null ? `<span class="b24" style="width:${Math.abs(b) / mx * 100}%"></span>` : ''}</div><div class="fv"><b>${M(a * 1000)}</b>${d != null ? ` <span class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span>` : ''}</div></div>`; }).join('')}<div class="flg dim small"><span class="b25"></span>${esc(t.head[1])} <span class="b24"></span>${esc(t.head[2] || '')}</div></article>`); });
     split = split.sort((a, b) => b.v - a.v); const sm = split.reduce((x, r) => x + r.v, 0);
     const splitH = split.length > 1 ? `<div class="dsplit"><h4>შემოსავალი კომპანიებით, ${esc('2025')} <span class="dim small">თითოეულის საკუთარი ანგარიშგებით</span></h4><div class="sbar">${split.map((r, i) => `<span style="flex:${r.v};--h:${(i * 47) % 360}" title="${esc(r.l)}: ${M(r.v)}"></span>`).join('')}</div><div class="slist">${split.map((r, i) => `<div><i style="--h:${(i * 47) % 360}"></i>${esc(r.l)} <b>${M(r.v)}</b> <span class="dim small">${pct(r.v, sm)}</span>${r.p ? ` <span class="${r.v >= r.p ? 'up' : 'dn'} small">${r.v >= r.p ? '▲' : '▼'} ${Math.abs((r.v - r.p) / r.p * 100).toFixed(0)}%</span>` : ''}</div>`).join('')}</div></div>` : '';
@@ -2956,6 +2958,30 @@ if (ENTRANCE === 'glass') {
     out.querySelectorAll('[data-fnote]').forEach(a => { let tm; a.oninput = () => { clearTimeout(tm); tm = setTimeout(() => NOTES.set(a.dataset.fnote, a.value.trim()), 300); }; });
     out.querySelectorAll('[data-unfav]').forEach(b => b.onclick = () => { WL.toggle(b.dataset.unfav); $('#wlcount').textContent = WL.get().length || ''; TSUB.updates(params); });
   };
+}
+
+/* ---- note 2, round 2 (Dec 22): web catalogue filled from makers' and dealers' sites, GT brands and rivals, each row with its source ---- */
+{
+  const WC = () => D.web_catalogue || { rows: [], empty: [] };
+  const inNode = (r, node) => node && r.n.some(n => n === node || n.startsWith(node + '.') || node.startsWith(n + '.'));
+  const MKL = { confirmed: ['მწარმოებლის საიტი', 'ok'], proposed: ['დილერი ან სხვა წყარო', 'prop'], weak: ['სუსტი წყარო', 'weak'] };
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  const wrow = r => `<li class="catrow"><div><b>${esc(r.b)}</b> ${esc(r.m)} <span class="dim small">${r.lv === 'family' ? 'მოდელების ოჯახი' : 'მოდელი'}</span></div><div class="small dim">${esc(LANG.get() === 'en' ? r.ty : (r.ty_ka || r.ty))}${r.sz ? ' · ' + esc(r.sz) : ''}</div>${(r.specs || []).length ? `<div class="small">${((LANG.get() !== 'en' && r.specs_ka) || r.specs).slice(0, 3).map(esc).join(' · ')}</div>` : ''}<div class="small catsrc"><span class="cmk cmk-${(MKL[r.mk] || MKL.weak)[1]}">${esc((MKL[r.mk] || MKL.weak)[0])}</span> ${/^https:\/\//.test(r.url || '') ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(host(r.url))} ↗</a>` : esc(r.src || '')}${r.note ? ` · ${esc(r.note)}` : ''}</div></li>`;
+  const list = (L, k, title) => L.length ? `<h4>${title} (${N(L.length)})</h4><ul class="catlist">${L.slice(0, 5).map(k).join('')}</ul>${L.length > 5 ? `<button type="button" class="linkbtn" data-wcw="${esc(title)}">ყველა ${N(L.length)} →</button>` : ''}` : '';
+  let LAST = {};
+  const _pm18 = pmPanel;
+  pmPanel = function (f, L) {
+    let h = _pm18(f, L); const node = f.node; const i = h.indexOf('<section class="webcat">'); if (i < 0) return h; const j = h.indexOf('</section>', i) + 10;
+    const R = node ? catRows(node) : []; const W = WC().rows.filter(r => inNode(r, node)); const G = W.filter(r => !r.rival), Rv = W.filter(r => r.rival);
+    const brandsHere = new Set(G.map(r => r.b.split(' ')[0].toLowerCase()).concat(R.map(r => String(r.b).split(' ')[0].toLowerCase())));
+    LAST = { 'GT-ის ბრენდები: ბრენდის კატალოგი': [R, catRow], 'GT-ის ბრენდები: ვებიდან': [G, wrow], 'მეტოქეების მოდელები: ვებიდან': [Rv, wrow] };
+    const emp = WC().empty || [];
+    const box = `<section class="webcat"><div class="catlbl">ვებ-კატალოგი ${qh('ტენდერებისგან ცალკე: რას ყიდის ბრენდი მწარმოებლის საიტის, ოფიციალური დილერის ან ბრენდის კატალოგის მიხედვით. ყველა ჩანაწერს თავისი წყარო და ნიშანი აწერია: მწარმოებლის საიტი, დილერი ან სუსტი წყარო. წაკითხულია 22.12.2026.')}</div>
+      ${!node ? '<p class="dim small">აირჩიე კვანძი, რომ ვებ-კატალოგი გამოჩნდეს.</p>' : (R.length || G.length || Rv.length) ? `${list(R, catRow, 'GT-ის ბრენდები: ბრენდის კატალოგი')}${list(G, wrow, 'GT-ის ბრენდები: ვებიდან')}${list(Rv, wrow, 'მეტოქეების მოდელები: ვებიდან')}` : '<p class="dim small">ამ კვანძში ვებ-კატალოგის ჩანაწერი ჯერ არ არის.</p>'}
+      ${node ? `<details class="small"><summary class="dim">ბრენდები, რომლებზეც ვებიდან ვერაფერი ავიღეთ (${N(emp.length)})</summary><ul class="dq">${emp.map(e => `<li><b>${esc(e.b)}</b>: ${esc(e.why)}</li>`).join('')}</ul></details>` : ''}</section>`;
+    return h.slice(0, i) + box + h.slice(j);
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-wcw]'); if (!b) return; const x = LAST[b.dataset.wcw]; if (!x) return; WIN.open({ title: esc('ვებ-კატალოგი: ' + b.dataset.wcw), w: 600, html: `<ul class="catlist">${x[0].map(x[1]).join('')}</ul>` }); });
 }
 
 async function start() {
