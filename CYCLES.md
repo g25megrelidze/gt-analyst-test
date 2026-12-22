@@ -594,3 +594,7 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - Gio: "all years put real numbers". Year strip: one bold full total per year (2017 33,933 ... 2026 27,801), bar = reading-sheet parts + hatched information-only part, % read of the full total; split in hover and "?". Legend added.
 - Headline: 309,000 collected, then read in full / partly / not read as % of 309,000. Table footer: total collected, of which in reading sheet, of which information only.
 - Still not in market sizes, wins or other pages. 2026 incomplete note stays.
+
+## Round 4 · Dec 22 2026 · news tab
+- News tab shows the news agent's 230 stories (data/news_items.json): topic, category and date filters, priority and check marks, why it matters for GT, type and buyer chips, source links; sponsored stories labelled and last. Older headline list folded below.
+- index.html versions app.js and styles.css (?v=r4n) so browsers load new code.
