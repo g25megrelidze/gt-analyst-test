@@ -588,3 +588,9 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - Shown grey and separate: banner, a facts line with "?", "+N info" beside each year, a "+ collected, not read" row under the sheet total. Not in read %, market sizes, wins or charts.
 - Wording: the sheet has two parts; 35-39 categories refers to the reading sheet only; 2026 incomplete (~3,800 since late Nov outside GT categories not collected).
 - Ready for data/read_sheet_added.json (same format as read_all.json: cats + rows [ci,y,q,t,w,p,n]); until then a placeholder file. With the file, each category row gets "+N" marks and new codes appear as info-only rows.
+
+## Round 3g (Dec 22 ~13:55): real yearly totals on the database page
+- Notebook pushed data/read_sheet_added.json (babb6dc): 216,332 by category and quarter, yearly totals match exactly.
+- Gio: "all years put real numbers". Year strip: one bold full total per year (2017 33,933 ... 2026 27,801), bar = reading-sheet parts + hatched information-only part, % read of the full total; split in hover and "?". Legend added.
+- Headline: 309,000 collected, then read in full / partly / not read as % of 309,000. Table footer: total collected, of which in reading sheet, of which information only.
+- Still not in market sizes, wins or other pages. 2026 incomplete note stays.
