@@ -575,3 +575,10 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 ## Round 3d-2 (Dec 22): two brand-page fixes found in the live check
 - GT price range on a brand page now uses only GT's own offers (TOYOTA showed a range under "0 GT offers").
 - "Where it lost and to whom" marks the brand itself as "same brand, other seller".
+
+## Round 3e (Dec 22): six leftovers from the coordinator's live check (PC only)
+- Database page: top notice says the numbers are what our sheet holds, not every portal tender; 2017-2024 have 35-39 categories, 2025-2026 all (~220), so years before and after 2025 can't be compared; our 15 categories collected every year. Same wording fixed in the help texts and year window.
+- Brands: Georgian legal entities (შპს/სს) and foreign trading houses (DIŞ TİCARET, import-export) are no longer brands; the make is taken from the model when known (Caucasus Motors -> MITSUBISHI 85). Long legal tails cut. ÇUKUROVA/CUKUROVA merged, more duplicate spellings merged. One more individual entrepreneur's name removed from the data.
+- Geostat page shows the real table dates (25.11 and 07.12.2026).
+- Brand pages: "?" on the four KPI cards and on the registrations panel; product-map link goes to the brand's main group (TOYOTA -> passenger cars), not private sellers' used cars.
+- GT result wording: "GT-მა შეთავაზება შეიტანა, შედეგი ჯერ არ არის" when bidding closed or under evaluation.
