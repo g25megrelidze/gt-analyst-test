@@ -4662,6 +4662,82 @@ WIDE25['870410 = CON-12'] = '870410 გზის გარეთ სამუშ
 function wide25(x) { if (WIDE25[x.type_or_group]) return WIDE25[x.type_or_group]; if (/state bought/.test(x.kind)) { const c = (String(x.type_or_group).match(/[A-Z]{3}-\d\d/) || [])[0]; if (c && !POLT25.has(c)) return 'ეს ტიპი police.ge-ს მონაცემებში საერთოდ არ გვხვდება: ასეთი ტექნიკა ან არ რეგისტრირდება პოლიციაში (მაგ. გაზონის სათიბი, ნავი), ან სხვა ტიპად ითვლება (მაგ. ნაგავმზიდი სატვირთოდ). ნული რეგისტრაცია აქ ბაზარზე არაფერს ამბობს.'; } return ''; }
 function cut25(s, n) { s = String(s ?? ''); if (s.length <= n) return s; const c = s.slice(0, n); const sp = c.lastIndexOf(' '); return (sp > n * 0.6 ? c.slice(0, sp) : c).replace(/[\s,;:.\-–]+$/, '') + '…'; }
 function typeCell25(t) { const ty = String(t.type || ''); if (ty && !/განუსაზღვრ|not typed/i.test(ty)) return esc(ty); PM(); const tax = (D.product_map || {}).tax || []; const nm = t.pn ? ((tax.find(x => x.id === t.pn) || {}).ka || '') : ''; return nm ? `${esc(nm)} <span class="dim small">(პროდუქტების ხიდან; პოლიციის ტიპის კოდი ჯერ არ აქვს)</span>` : 'ტიპი ჯერ არ არის განსაზღვრული'; }
+/* ---- round 4: news agent stories on the news tab (file data/news_items.json, replaced on each refresh) ---- */
+const niEN = () => LANG.get() === 'en'; const niT = (ka, en) => (niEN() && en ? en : ka);
+const niSafe = u => { const t = String(u || ''); return /^https:\/\/[^\s"'<>]+$/.test(t) ? t : ''; };
+const NI29 = { mark: { confirmed: ['დადასტურებული', 'Confirmed', 'm-ok'], proposed: ['შემოთავაზებული', 'Proposed', 'm-prop'], weak: ['სუსტი', 'Weak', 'm-weak'] },
+  topic: { project: ['პროექტი', 'Project'], programme_budget: ['პროგრამა და ბიუჯეტი', 'Programme and budget'], company: ['კომპანია', 'Company'], purchase: ['შესყიდვა', 'Purchase'], market: ['ბაზარი', 'Market'], rules: ['წესები და რეგულაცია', 'Rules'], other: ['სხვა', 'Other'] },
+  stage: { signal: ['ადრეული ნიშანი', 'Early signal'], planned: ['დაგეგმილი', 'Planned'], announced: ['გამოცხადებული', 'Announced'], problem: ['პრობლემა', 'Problem'], coming: ['მოსალოდნელი', 'Coming'], awarded: ['გამარჯვებული გამოვლენილია', 'Awarded'], delivered: ['მიწოდებულია', 'Delivered'], bidding: ['ტენდერი მიმდინარეობს', 'Bidding open'] },
+  bt: { private: ['კერძო', 'Private'], municipality: ['მუნიციპალიტეტი', 'Municipality'], state_company_or_agency: ['სახელმწიფო კომპანია ან უწყება', 'State company or agency'], central_government: ['ცენტრალური ხელისუფლება', 'Central government'], donor_funded: ['დონორის დაფინანსებით', 'Donor funded'] },
+  hz: { 'next year': ['მომავალ წელს', 'Next year'], later: ['მოგვიანებით', 'Later'], 'this year': ['წელს', 'This year'] },
+  out: { bm_ge: 'BM.GE', bpn: 'BPN', ipn: 'InterPressNews', batumelebi: 'Batumelebi', ajaratv: 'Adjara TV', netgazeti: 'Netgazeti', agronews: 'Agronews', kutaisipost: 'Kutaisi Post', forbes_ge: 'Forbes Georgia' },
+  reg: { 'GE-00': ['მთელი საქართველო', 'All Georgia'], 'GE-TB': ['თბილისი', 'Tbilisi'], 'GE-AJ': ['აჭარა', 'Adjara'], 'GE-IM': ['იმერეთი', 'Imereti'], 'GE-SZ': ['სამეგრელო-ზემო სვანეთი', 'Samegrelo-Zemo Svaneti'], 'GE-KK': ['ქვემო ქართლი', 'Kvemo Kartli'], 'GE-KA': ['კახეთი', 'Kakheti'], 'GE-MM': ['მცხეთა-მთიანეთი', 'Mtskheta-Mtianeti'], 'GE-SK': ['შიდა ქართლი', 'Shida Kartli'], 'GE-GU': ['გურია', 'Guria'], 'GE-SJ': ['სამცხე-ჯავახეთი', 'Samtskhe-Javakheti'], 'GE-RL': ['რაჭა-ლეჩხუმი და ქვემო სვანეთი', 'Racha-Lechkhumi'], 'GE-AB': ['აფხაზეთი', 'Abkhazia'] },
+  fam: { LGT: ['განათება', 'Lighting'], LUB: ['საპოხი მასალები', 'Lubricants'], WST: ['ნარჩენების კონტეინერები', 'Waste containers'] } };
+const niLab = (map, v) => { const k = String(v || ''); const r = map[k]; return r ? niT(r[0], r[1]) : k.replace(/_/g, ' '); };
+const niArr = F => Array.isArray(F) ? F : (F && (F.items || F.stories || F.rows)) || [];
+const niPick = (x, ...k) => { for (const a of k) if (x[a] != null && x[a] !== '') return x[a]; return ''; };
+const niStamp = x => String(niPick(x, 'first_published', 'published_date', 'date', 'event_date') || '');
+const niDate = x => niStamp(x).slice(0, 10);
+const niPrio = x => { const p = String(x.priority || '').toLowerCase(); return p === 'high' ? 3 : p === 'normal' ? 2 : 1; };
+const niSponsored = x => x.sponsored === true || /^(true|yes|1)$/i.test(String(x.sponsored || ''));
+const niList = v => Array.isArray(v) ? v.filter(Boolean).map(String) : String(v || '').split(/[;,|]/).map(s => s.trim()).filter(Boolean);
+const niTags = (x, to) => (Array.isArray(x.tags) ? x.tags : []).filter(t => t && t.to === to && t.value).map(t => String(t.value));
+const niClean = s => String(s || '').replace(/\[name removed\]/gi, '').replace(/\s{2,}/g, ' ').trim();
+// type codes from the agent's dictionary, named from the site's own type lists; unknown sub-types fall back to the family
+const niFam = c => String(c).slice(0, 3);
+const niCodeName = c => { const f = niFam(c); const fn = NI29.fam[f] ? niT(NI29.fam[f][0], NI29.fam[f][1]) : (FAMKA[f] || ''); if (c.length > 3 && !/-00$/.test(c)) { const t = typeof tyName25 === 'function' ? tyName25(c) : ''; if (t && !/დაუზუსტებელი/.test(t)) return t; } return fn || c; };
+const niCodes = x => [...new Set([...niList(x.demand_types), ...niTags(x, 'tree')])];
+const niSrcLinks = x => { const cnt = {}; const seenU = new Set(); return (Array.isArray(x.sources) ? x.sources : []).map(s => { const u = niSafe(typeof s === 'string' ? s : (s.url || s.link)); if (!u) return ''; const host = (u.match(/^https:\/\/(?:www\.)?([^/]+)/) || [])[1] || u; const o = typeof s === 'object' ? String(s.outlet || '') : ''; if (seenU.has(u)) return ''; seenU.add(u); const nm0 = NI29.out[o] || o || host; cnt[nm0] = (cnt[nm0] || 0) + 1; const nm = cnt[nm0] > 1 ? `${nm0} ${cnt[nm0]}` : nm0; return `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(nm)} ↗</a>`; }).filter(Boolean).join(''); };
+// links to site pages only on exact name matches in our data; buyers and regions otherwise shown as plain chips; other company names are not repeated
+const niEnt = x => { const out = []; const seen = new Set();
+  niTags(x, 'buyer').forEach(bn => { if (seen.has(bn)) return; seen.add(bn); out.push(D.T.some(t => t.buyer === bn) ? `<a class="chip" href="#/buyer/${encodeURIComponent(bn)}">${esc(bn)}</a>` : `<span class="chip dimc">${esc(bn)}</span>`); });
+  niTags(x, 'company').forEach(c => { if (seen.has(c)) return; seen.add(c); const o = D.O.find(o => o.company === c); if (o && o.company_code) out.push(`<a class="chip" href="#/company/${encodeURIComponent(o.company_code)}">${esc(c)}</a>`); });
+  niTags(x, 'brand').forEach(b => { const k = brandKey(b); if (!k || seen.has(k)) return; seen.add(k); out.push(D.O.some(o => brandKey(o.brand) === k) ? `<a class="chip" href="#/brand/${encodeURIComponent(k)}">${esc(k)}</a>` : `<span class="chip dimc">${esc(b)}</span>`); });
+  niTags(x, 'region').forEach(r => { if (seen.has(r) || !NI29.reg[r]) return; seen.add(r); out.push(`<span class="chip dimc">📍 ${esc(niLab(NI29.reg, r))}</span>`); });
+  return out.join(''); };
+const niTxt = (x, ka, en) => niClean(niEN() ? (x[en] || x[ka] || '') : (x[ka] || x[en] || ''));
+const niAmt = x => { const a = num(x.amount); if (!a) return ''; const c = String(x.currency || 'GEL').toUpperCase(); return c === 'GEL' || c === '₾' ? M(a) : `${N(a)} ${c === 'USD' ? '$' : c === 'EUR' ? '€' : c}`; };
+function niCard(x, i) {
+  const mk = NI29.mark[String(x.mark || '').toLowerCase()] || null; const hi = niPrio(x) === 3; const sp = niSponsored(x);
+  const why = niTxt(x, 'why_it_matters_ka', 'why_it_matters_en'); const sum = niTxt(x, 'summary_ka', 'summary_en') || niTxt(x, 'sentence_ka', 'sentence_en');
+  const meta = [niDate(x) ? fdate(niDate(x)) : '', x.topic ? niLab(NI29.topic, x.topic) : '', x.stage ? niLab(NI29.stage, x.stage) : '', niAmt(x), x.buyer_type ? niLab(NI29.bt, x.buyer_type) : ''].filter(Boolean);
+  const codes = niCodes(x); const hz = x.horizon && NI29.hz[x.horizon] ? niLab(NI29.hz, x.horizon) : '';
+  return `<article class="glass ni29${hi ? ' hi' : ''}${sp ? ' sp' : ''}" data-ni="${i}">
+    <div class="ni29top">${hi ? `<span class="pill ni29hi">${niT('მაღალი პრიორიტეტი', 'High priority')}</span>` : ''}${sp ? `<span class="pill ni29sp">${niT('სპონსორული სტატია', 'Sponsored')}</span>` : ''}${mk ? `<span class="mk ${mk[2]}" title="${esc(niT('რამდენად შემოწმებულია ამბავი', 'How well the story is checked'))}">${esc(niT(mk[0], mk[1]))}</span>` : ''}${x.about_gt === true ? `<span class="pill">GT</span>` : ''}<span class="dim small">${meta.map(esc).join(' · ')}</span></div>
+    <h3>${esc(niTxt(x, 'headline_ka', 'headline_en'))}</h3>${sum ? `<p>${esc(sum)}</p>` : ''}
+    ${why ? `<p class="ni29why"><b>${niT('რატომ არის მნიშვნელოვანი GT-სთვის:', 'Why it matters for GT:')}</b> ${esc(why)}</p>` : ''}
+    <div class="ni29chips">${[...new Set(codes.map(niCodeName))].map(n => `<span class="chip">${esc(n)}</span>`).join('')}${niEnt(x)}${hz ? `<span class="chip dimc">${esc(niT('როდის: ', 'When: ') + hz)}</span>` : ''}</div>
+    <div class="ni29src">${niSrcLinks(x) || `<span class="dim small">${niT('წყაროს ბმული ფაილში არ არის', 'No source link in the file')}</span>`}</div></article>`;
+}
+const _news29 = PAGES.news;
+PAGES.news = (parts, params = {}) => {
+  _news29(parts, params);
+  lazy('news_items').then(F => {
+    const items = niArr(F).filter(x => x && (x.headline_ka || x.headline_en) && String(x.status || 'active').toLowerCase() !== 'inactive');
+    if (!items.length || !location.hash.startsWith('#/news')) return;
+    const v = V(); const h1 = v.querySelector('h1.pg'); if (!h1 || v.querySelector('#ni29')) return;
+    // fold the old headline list below
+    const det = document.createElement('details'); det.className = 'glass ni29old'; det.innerHTML = `<summary>${niT('ძველი სათაურების სია (საინფორმაციო საიტების სათაურები, GT-ს მიხედვით დალაგებული)', 'Older headline list (outlet headlines sorted for GT)')}</summary>`;
+    let n = h1.nextSibling; const move = []; while (n) { move.push(n); n = n.nextSibling; } move.forEach(m => det.appendChild(m));
+    const st = { tp: params.nt || '', c: params.nc || '', d: params.nd || '' };
+    const fs = String(items.map(niStamp).sort().pop() || ''); const fresh = fs ? `${fdate(fs.slice(0, 10))} ${fs.slice(11, 16)}` : '';
+    const topics = groupSum(items.filter(x => x.topic), x => String(x.topic)); const cats = groupSum(items.flatMap(x => [...new Set(niCodes(x).map(niFam))].map(c => ({ c }))), r => r.c);
+    const sec = document.createElement('section'); sec.id = 'ni29';
+    const draw = () => {
+      const L = items.filter(x => (!st.tp || String(x.topic) === st.tp) && (!st.c || niCodes(x).some(c => niFam(c) === st.c)) && (!st.d || niDate(x) >= st.d))
+        .sort((a, b) => niSponsored(a) - niSponsored(b) || niDate(b).localeCompare(niDate(a)) || niPrio(b) - niPrio(a));
+      sec.innerHTML = `<div class="glass n23filt">${qh(niT('ამბები, რომლებიც ჩვენმა ახალი ამბების აგენტმა შეამოწმა: ის ქართულ საინფორმაციო საიტებს დღეში რამდენჯერმე კითხულობს. „რატომ არის მნიშვნელოვანი GT-სთვის“ ჩვენი დასკვნაა, არა წყაროს სიტყვები. ნიშანი: დადასტურებული, შემოთავაზებული ან სუსტი. სპონსორული ამბები მონიშნულია და ბოლოშია.', 'Stories checked by our news agent, which reads Georgian news sites several times a day. "Why it matters for GT" is our conclusion, not the source\'s words. Mark: confirmed, proposed or weak. Sponsored stories are labelled and placed last.'))}
+        <span class="small">${niT('ამბები განახლდა', 'Stories updated')}: <b>${esc(fresh)}</b> · ${N(items.length)} ${niT('ამბავი', 'stories')}</span>
+        <select id="ni29t" aria-label="${niT('თემა', 'Topic')}"><option value="">${niT('ყველა თემა', 'All topics')}</option>${topics.map(t => `<option value="${esc(t.l)}"${t.l === st.tp ? ' selected' : ''}>${esc(niLab(NI29.topic, t.l))} (${N(t.v)})</option>`).join('')}</select>
+        <select id="ni29c" aria-label="${niT('კატეგორია', 'Category')}"><option value="">${niT('ყველა კატეგორია', 'All categories')}</option>${cats.map(t => `<option value="${esc(t.l)}"${t.l === st.c ? ' selected' : ''}>${esc(niCodeName(t.l))} (${N(t.v)})</option>`).join('')}</select>
+        <select id="ni29d" aria-label="${niT('თარიღი', 'Date')}"><option value="">${niT('ყველა თარიღი', 'Any date')}</option>${[1, 7, 30].map(k => { const dd = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10); return `<option value="${dd}"${dd === st.d ? ' selected' : ''}>${niT(['', 'ბოლო დღე', '', '', '', '', '', 'ბოლო 7 დღე'][k] || 'ბოლო 30 დღე', k === 1 ? 'Last day' : `Last ${k} days`)}</option>`; }).join('')}</select></div>
+        <div class="ni29list">${L.map(x => niCard(x, items.indexOf(x))).join('') || `<div class="glass panel dim">${niT('ამ ფილტრით ამბავი არ არის.', 'No stories for this filter.')}</div>`}</div>`;
+      sec.querySelector('#ni29t').onchange = e => { st.tp = e.target.value; draw(); }; sec.querySelector('#ni29c').onchange = e => { st.c = e.target.value; draw(); }; sec.querySelector('#ni29d').onchange = e => { st.d = e.target.value; draw(); };
+    };
+    draw(); h1.after(sec); sec.after(det);
+  });
+};
+
 async function start() {
   $('#app').hidden = false;
   $('#view').innerHTML = '<div class="loader"><div class="ring"></div><div>მონაცემები იტვირთება…</div></div>';

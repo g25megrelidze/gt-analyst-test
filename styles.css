@@ -1686,3 +1686,17 @@ li.dbx{opacity:.85}
 .dbxseg{background:repeating-linear-gradient(45deg,rgba(230,226,212,.45) 0 3px,rgba(230,226,212,.12) 3px 6px)!important}
 .dblegend i.dbxseg{display:inline-block}
 tr.dbfull td,tr.dbfull th{font-size:14px}
+#ni29{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.ni29list{display:flex;flex-direction:column;gap:12px}
+.ni29{padding:16px 18px;border-radius:14px}
+.ni29.hi{border-left:3px solid var(--accent,#2fd3b8)}
+.ni29.sp{opacity:.72}
+.ni29 h3{margin:6px 0 6px;font-size:17px}
+.ni29top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ni29hi{background:rgba(47,211,184,.15)}
+.ni29sp{background:rgba(220,170,60,.18)}
+.ni29why{background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px;font-size:14px}
+.ni29chips,.ni29src{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip.dimc{opacity:.7}
+details.ni29old{padding:10px 14px;border-radius:12px}
+details.ni29old>summary{cursor:pointer;font-weight:600}
