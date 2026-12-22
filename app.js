@@ -4508,6 +4508,86 @@ const NEWS23 = {
 };
 }
 
+/* ---- Dec 22 round 3b: state vs market cross-check gets its own page under tenders; brand pages split by data source ---- */
+{
+  const KINDS = [
+    { re: /state bought/, k: 'reg', t: 'სახელმწიფომ მეტი იყიდა, ვიდრე იურიდიულ პირებზე დარეგისტრირდა', src: 'ტენდერები (პორტალი) და რეგისტრაციები (police.ge)', why: 'ტიპი ტენდერებში და პოლიციის ლექსიკონში სხვადასხვაგვარად დგას, მიწოდება შეფასებულზე გვიან მოხდა, ან მანქანა არ რეგისტრირდება (მაგ. გზის გარეშე ტექნიკა).' },
+    { re: /imports and first/, k: 'imp', t: 'იმპორტი და პირველადი რეგისტრაცია ერთმანეთს არ ემთხვევა (წელი)', src: 'იმპორტი (საქსტატი) და რეგისტრაციები (police.ge)', why: 'საბაჟო კოდი ხის გარეთა ტიპებსაც მოიცავს, მანქანა იმპორტის შემდეგ გვიან რეგისტრირდება, ან ერთეულები სხვანაირად ითვლება.' },
+    { re: /contract date/, k: 'con', t: 'მოგებულია, მაგრამ ხელშეკრულების თარიღი ჩვენს ექსპორტში არ არის', src: 'ტენდერები (პორტალი)', why: 'ხელშეკრულება ჯერ არ გაფორმებულა, ან ჩვენ ჯერ არ ჩამოგვიტვირთავს. სია ხელახლა უნდა ჩამოიტვირთოს.' },
+    { re: /customs code/, k: 'hs', t: 'საბაჟო კოდი, რომელსაც ხე ასახელებს, ვაჭრობის ცხრილებში არ არის', src: 'პროდუქტების ხე და იმპორტი (საქსტატი)', why: 'კოდი ვაჭრობის ცხრილების ჩამოტვირთვაში ჯერ არ არის დამატებული.' }];
+  const kindOf = x => KINDS.find(k => k.re.test(x.kind)) || { k: 'oth', t: x.kind, src: '', why: '' };
+  const det = d => String(d || '')
+    .replace(/imported units ([\d.]+)/, (m, a) => `შემოვიდა ${N(+a)} ცალი`)
+    .replace(/first registrations ([\d.]+)/, (m, a) => `პირველადი რეგისტრაცია ${N(+a)}`)
+    .replace(/bought ([\d.]+)/, (m, a) => `იყიდა ${N(+a)}`)
+    .replace(/legal-entity registrations ([\d.]+)/, (m, a) => `იურ. პირებზე რეგისტრაცია ${N(+a)}`)
+    .replace(/next quarter n\/a/, 'შემდეგი კვარტალი: მონაცემი არ არის')
+    .replace(/next quarter ([\d.]+)/, (m, a) => `შემდეგი კვარტალი ${N(+a)}`);
+  const detCell = (x, K) => K.k === 'con' && /^[A-Z]{2,4}\d{6,}$/.test(String(x.detail).trim()) ? `<a href="#/tender/${encodeURIComponent(x.detail.trim())}">${esc(x.detail)}</a>` : K.k === 'hs' ? `საბაჟო კოდები: ${esc(x.detail)}` : esc(det(x.detail));
+
+  TSUB.xcheck = params => {
+    const f = { k: params.k || '', q: params.q || '' };
+    const all = (D.xc || []).map(x => ({ ...x, K: kindOf(x) }));
+    V().innerHTML = tcrumbs(['სახელმწიფო და ბაზარი: შედარება']) + backbar() + `<h1 class="pg">სახელმწიფო და ბაზარი: შედარება</h1>
+      <p class="lead">აქ ერთმანეთს ვადარებთ სამ ცალკე წყაროს: რას ყიდულობს სახელმწიფო (ტენდერები), რა რეგისტრირდება (police.ge) და რა შემოდის (საქსტატი). თითოეული სტრიქონი ის ადგილია, სადაც წყაროები ერთმანეთს არ ემთხვევა. ეს მონაცემების შემოწმებაა, არა ბაზრის სურათი.</p><div id="xc24"></div>`;
+    markSq('');
+    const draw = () => {
+      const L = all.filter(x => (!f.k || x.K.k === f.k) && (!f.q || (x.type_or_group + ' ' + x.detail + ' ' + x.quarter).toLowerCase().includes(f.q.toLowerCase())));
+      const byK = KINDS.map(K => ({ K, n: all.filter(x => x.K.k === K.k).length }));
+      $('#xc24').innerHTML = `
+        <div class="glass panel">${qh('ოთხი სახის შეუსაბამობა. დააჭირე ბარათს, რომ ცხრილში მხოლოდ ის სახე დარჩეს; ხელახლა დაჭერა ფილტრს მოხსნის. თითოეულ ბარათზე წერია, რომელი წყაროები შედარდა.')}<h3>რა სახის შეუსაბამობებია (${N(all.length)}) ${mk('proposed')}</h3>
+          <div class="xc24k">${byK.map(({ K, n }) => `<button type="button" class="xc24c${f.k === K.k ? ' on' : ''}" data-xk="${K.k}" aria-pressed="${f.k === K.k}"><b>${N(n)}</b><span>${esc(K.t)}</span><em>${esc(K.src)}</em></button>`).join('')}</div>
+          ${f.k ? `<p class="small dim xc24why"><b>რატომ შეიძლება მოხდეს:</b> ${esc((KINDS.find(K => K.k === f.k) || {}).why || '')}</p>` : ''}
+        </div>
+        <div class="glass panel">${qh('ყველა სტრიქონი. ტიპის კოდები პოლიციის ლექსიკონიდანაა (მაგ. BUS-01), საბაჟო კოდები საქსტატიდან. „რაოდენობა“ სხვაობის ზომაა: რამდენი ერთეული ან ტენდერი არ ემთხვევა. სვეტზე დაჭერა ალაგებს.')}
+          <div class="xc24bar"><h3>სტრიქონები (${N(L.length)})</h3><input type="search" class="xc24q" placeholder="ძიება: ტიპი, კოდი, ტენდერი" value="${esc(f.q)}" aria-label="ძიება"></div>
+          <div class="tablewrap" tabindex="0"><table class="data small"><thead><tr><th>სახე</th><th>ტიპი / კოდი</th><th>პერიოდი</th><th class="num">რაოდენობა</th><th>დეტალი</th><th>წყაროები</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(x.K.t)}</td><td>${esc(x.type_or_group)}</td><td>${esc(x.quarter || '—')}</td><td class="num">${N(x.size)}</td><td>${detCell(x, x.K)}</td><td class="dim">${esc(x.K.src)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">ფილტრით არაფერი მოიძებნა</td></tr>'}</tbody></table></div>
+          ${bsrc('mix', { mark: 'proposed', period: 'ტენდერის მიწოდების კვარტალი, რეგისტრაციის კვარტალი, იმპორტის წელი' })}
+          <p class="small dim">წყაროები ცალ-ცალკე: <a href="#/tenders/library">ტენდერები →</a> · <a href="#/vehicles">რეგისტრაციები (police.ge) →</a> · <a href="#/imports">იმპორტი (საქსტატი) →</a></p>
+        </div>`;
+      $('#xc24').querySelectorAll('[data-xk]').forEach(b => b.onclick = () => { f.k = f.k === b.dataset.xk ? '' : b.dataset.xk; setParams('/tenders/xcheck', f); draw(); });
+      const qi = $('#xc24 .xc24q'); qi.oninput = () => { f.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { setParams('/tenders/xcheck', f); const pos = qi.selectionStart; draw(); const n = $('#xc24 .xc24q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }, 250); };
+    };
+    draw();
+  };
+  // links to it from the database and reports pages
+  const xlink = `<p class="small xc24lnk"><a href="#/tenders/xcheck">სახელმწიფო და ბაზარი: სად არ ემთხვევა ტენდერები, რეგისტრაციები და იმპორტი →</a></p>`;
+  ['database', 'reports'].forEach(k => { const _o = TSUB[k]; TSUB[k] = p => { _o(p); const h = V().querySelector('h1.pg'); if (h && !V().querySelector('.xc24lnk')) h.insertAdjacentHTML('afterend', xlink); }; });
+
+  // brand pages: one tab per data source
+  const SRCS = [['t', 'ტენდერები', 'სახელმწიფო შესყიდვების პორტალი: შეთავაზებები, მოგებები, ფასები'], ['p', 'რეგისტრაციები', 'police.ge: პირველადი რეგისტრაციები და აქტიური პარკი'], ['o', 'სხვა წყაროები', 'Detective-ის პროფილი (საჯარო წყაროები) და იმპორტი (საქსტატი)']];
+  const srcOf = el => { const h = ((el.querySelector('h3,h2') || el).textContent || ''); if (/რეგისტრაცი/.test(h) || el.classList.contains('pmods')) return 'p'; if (/Detective|იმპორტი|პროფილ/.test(h)) return 'o'; return 't'; };
+  const _brand24 = PAGES.brand; PAGES.brand = parts => {
+    _brand24(parts); const v = V(); const k = parts[1];
+    const params = Object.fromEntries(new URLSearchParams((location.hash.split('?')[1] || '')));
+    const lead = v.querySelector('p.lead'); if (!lead) return;
+    const panels = [...v.querySelectorAll('.panel')].filter(p => !p.closest('.win'));
+    const groups = { t: [], p: [], o: [] };
+    panels.forEach(p => groups[srcOf(p)].push(p));
+    const kpis = v.querySelector('.kpis'); const pmLink = lead.nextElementSibling && lead.nextElementSibling.tagName === 'P' && lead.nextElementSibling.querySelector('a.btn') ? lead.nextElementSibling : null;
+    const hasT = groups.t.length > 0 || !!kpis;
+    const box = document.createElement('div'); box.className = 'br24';
+    const cnt = s => s === 't' ? (hasT ? groups.t.length : 0) : groups[s].length;
+    const def = hasT ? 't' : (groups.p.length ? 'p' : 'o');
+    let cur = SRCS.some(s => s[0] === params.src) ? params.src : def;
+    box.innerHTML = `<div class="br24tabs" role="tablist" aria-label="მონაცემების წყარო">${SRCS.map(([s, l]) => `<button type="button" role="tab" data-src="${s}" aria-selected="${s === cur}"${cnt(s) ? '' : ' class="empty"'}>${esc(l)}</button>`).join('')}${qh('ამ გვერდზე სამი წყარო ერთმანეთში აღარ ერევა: ტენდერები, პოლიციის რეგისტრაციები და სხვა წყაროები ცალკე ჩანართებშია. თითოეულ ჩანართზე წერია, საიდან მოდის მონაცემი.')}</div>` + SRCS.map(([s, , d]) => `<section class="br24sec" data-sec="${s}"${s === cur ? '' : ' hidden'}><div class="br24src"><span class="mk">წყარო</span> ${esc(d)}</div><div class="br24body"></div></section>`).join('');
+    lead.insertAdjacentElement('afterend', box);
+    const body = s => box.querySelector(`[data-sec="${s}"] .br24body`);
+    if (pmLink) body('t').appendChild(pmLink);
+    if (kpis) body('t').appendChild(kpis);
+    const grid = s => { let g = body(s).querySelector(':scope > .grid2'); if (!g) { g = document.createElement('div'); g.className = 'grid2'; body(s).appendChild(g); } return g; };
+    ['t', 'p', 'o'].forEach(s => groups[s].forEach(p => { const wide = p.style.gridColumn || p.classList.contains('pmods') || /ტენდერები \(/.test((p.querySelector('h3') || {}).textContent || ''); if (wide) { body(s).appendChild(p); } else grid(s).appendChild(p); }));
+    // tidy: leftover empty wrappers and the old "same brand in other sources" heading
+    [...v.querySelectorAll('.grid2')].forEach(g => { if (!g.closest('.br24') && !g.querySelector('.panel')) g.remove(); });
+    [...v.querySelectorAll('h2')].forEach(h => { if (!h.closest('.br24') && /სხვა წყაროებში/.test(h.textContent)) h.remove(); });
+    ['t', 'p', 'o'].forEach(s => { if (!body(s).children.length) body(s).innerHTML = `<div class="banner ph">${s === 't' ? 'სახელმწიფო ტენდერებზე ეს ბრენდი არ შეუთავაზებიათ.' : s === 'p' ? 'ამ ბრენდის რეგისტრაციები ჩვენს police.ge მონაცემებში არ ჩანს.' : 'ამ ბრენდზე სხვა წყაროდან მონაცემი ჯერ არ გვაქვს.'}</div>`; });
+    lead.textContent = 'ბრენდი სამ ცალკე წყაროში: სახელმწიფო ტენდერები, პოლიციის რეგისტრაციები და სხვა წყაროები. აირჩიე ჩანართი.';
+    box.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { cur = b.dataset.src; box.querySelectorAll('[data-src]').forEach(x => x.setAttribute('aria-selected', x === b)); box.querySelectorAll('[data-sec]').forEach(sct => sct.hidden = sct.dataset.sec !== cur); history.replaceState(null, '', '#/brand/' + encodeURIComponent(k) + (cur === def ? '' : '?src=' + cur)); });
+    // the police models panel fills in later and may change its own content; keep it in its tab
+    const pm = v.querySelector('.pmods'); if (pm && !pm.closest('.br24')) body('p').appendChild(pm);
+  };
+}
+
 async function start() {
   $('#app').hidden = false;
   $('#view').innerHTML = '<div class="loader"><div class="ring"></div><div>მონაცემები იტვირთება…</div></div>';

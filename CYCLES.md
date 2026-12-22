@@ -549,3 +549,7 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - Reports: layered filters, chart builder, CSV/JSON/PNG exports. Database: whole data 2017–2026 first, plain-words read shares, cleaner sheet, CPV/product carousel.
 - Vehicles: police data only, map first with filters and 5 chart styles, "?" per type. Companies: buyers + competitors tab, profiles tab, all-companies tab.
 - Imports reworked (customs only); news reworked (news only).
+
+## Dec 22: mismatch page + brand pages by source (Gio: "Execute")
+- New #/tenders/xcheck: state vs market cross-check (128 rows, 4 kinds), each row with its sources; linked from database and reports pages.
+- Brand pages (#/brand/X): three tabs, tenders / registrations (police.ge) / other sources (Detective profile, imports), each with a source line.
