@@ -562,3 +562,12 @@ Circle 2 (scenes again, now starting at the entrance, 1366 and 390 px):
 - Similar tenders and library rows: status, winner and GT columns wrap instead of cutting.
 - List windows close when the page changes.
 - Downloads checked against the screen; tender CSVs now carry the Georgian title, import CSVs Georgian headers and country names.
+
+## Dec 22: second bug round + Import Export Geostat (round 3d, PC only)
+- Comparison page: 870410 (off-highway dumpers) set aside against CON-12 concrete pump; 37 state-bought rows set aside where the type is not in police.ge at all (boats, mowers, refuse trucks ...); 57 set aside in all, note and button at the top, count on each card.
+- Updates page category totals leave out misfiled tenders, so they match the products page (214 / 44 / 6).
+- GT took part + tender stopped or failed now reads "GT მონაწილეობდა, ტენდერი შეწყდა / ჩაიშალა".
+- Brands: placeholders, countries and individual entrepreneurs' names dropped; clear duplicates merged (KIA/კია, TOYOTA/ტოიოტა, MAN TRUCK & BUS, NEW HOLLAND variants, ISUZU ...); Georgian names no longer turned to capitals; model "CAMRY;" merged. Personal names also removed from offers.json and offer_lines.json.
+- Brand year chart legend gets the offers colour; cut texts end with … and keep the full text on hover; tender page: type from the product tree when untyped, dates as dd.mm.yyyy, "2023 ან უფრო ახალი", "რას ყიდულობენ"; companies header double arrow; imports note on unit counts.
+- Imports tab renamed "იმპორტი და ექსპორტი · საქსტატი" / "Import Export Geostat"; exports "not yet" notice under the title. Address stays #/imports.
+- Tender rows at ≤900 px become small cards (phone check postponed by Gio).
